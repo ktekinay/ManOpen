@@ -26,4 +26,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 NSString *MOManPathFromDirectories(NSArray<NSString *> * _Nullable directories);
 
+/*
+ * The name of an installed page that matches `name` ignoring case, spelled as
+ * its file is (Plans 1a.15): "tcl_eval" → "Tcl_Eval". Looks in each of
+ * `directories` in order, as man does, in its man* subdirectories; with a
+ * `section`, only in the subdirectory for it ("3pm" → man3). Compressed pages
+ * count. The first match is returned; nil if there's none. Only names that
+ * can be passed to man (MOIsValidManPageName) are returned.
+ */
+NSString * _Nullable MOPageNameMatchingCase(NSString *name, NSString * _Nullable section, NSArray<NSString *> *directories);
+
 NS_ASSUME_NONNULL_END

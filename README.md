@@ -97,6 +97,7 @@ Version 3.1:
 - The man page text, link and background colors in Preferences can now be set separately for Light and Dark Mode. The color wells show and change the colors for the mode ManOpen is in; switch modes to set the others. Restore Default Colors resets only the current mode. Colors set in earlier versions now apply to Light Mode only, so pages in Dark Mode use the dark system colors.
 - Man pages now always print in the standard light colors, dark text and links on white paper, whether ManOpen is in Light or Dark Mode and whatever colors are set in Preferences.
 - Page names and sections are now checked before ManOpen looks them up, wherever they come from (the Open panel, links, Services, `x-man-page:` URLs, `openman`, or a reopened window), and are passed to `man` exactly as given. Text that can't be a page name, such as one starting with "-", shows "No manual entry."
+- Man pages now open whatever the case of their name, from the Open panel, links, Services and `openman`: "LS" or "Ls" opens `ls`, and "tcl_eval" opens `Tcl_Eval`. The window is titled with the page's own spelling.
 - Added unit tests. See "Building" above.
 
 Version 3.0:

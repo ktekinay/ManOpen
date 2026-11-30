@@ -10,6 +10,7 @@
 #import "MOManPageStyle.h"
 #import "MOColorDefaults.h"
 #import "MOManPageArguments.h"
+#import "MOManPath.h"
 #import "MOSectionListing.h"
 #import "PrefPanelController.h"
 
@@ -538,33 +539,66 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
     return nil;
 }
 
+static NSString *PageTitle(NSString *name, NSString *section)
+{
+    return (section.length > 0) ? [NSString stringWithFormat:@"%@(%@)", name, section] : name;
+}
+
+/*
+ * The page's name as installed, when `name` isn't found as given: man's
+ * lookup is case-sensitive, but a page should open whatever its case
+ * (Plans 1a.15). Lowercase first, since nearly every page's name is; then
+ * any installed spelling, in man's search order. nil if neither finds one.
+ */
+- (NSString *)installedPageNameMatching:(NSString *)name section:(NSString *)section manPath:(NSString *)manPath
+{
+    NSString *lowercase = name.lowercaseString;
+    if (![lowercase isEqualToString:name] && [self manFileForName:lowercase section:section manPath:manPath] != nil)
+        return lowercase;
+
+    if (!MOIsValidManPageName(name) || !MOIsValidManSection(section))
+        return nil; // nothing to look for
+    NSData *searchPath = [self dataByExecutingCommand:@"/usr/bin/manpath" manPath:manPath];
+    NSString *directories = [[NSString alloc] initWithData:searchPath encoding:NSUTF8StringEncoding];
+    directories = [directories stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (directories.length == 0)
+        directories = manPath;
+    return MOPageNameMatchingCase(name, section, [directories componentsSeparatedByString:@":"]);
+}
+
 /*" A parallel for openDocumentWithContentsOfFile: for a specific man page "*/
 - (id)openDocumentWithName:(NSString *)name
         section:(NSString *)section
         manPath:(NSString *)manPath
 {
-    ManDocument *document;
-    NSString    *title = name;
+    ManDocument *document = [self documentForTitle:PageTitle(name, section)];
 
-    if (section && [section length] > 0)
+    if (document == nil)
     {
-        title = [NSString stringWithFormat:@"%@(%@)",name, section];
-    }
+        NSString *filename = [self manFileForName:name section:section manPath:manPath];
 
-    if ((document = [self documentForTitle:title]) == nil)
-    {
-        NSString *filename;
+        if (filename == nil)
+        {
+            NSString *installedName = [self installedPageNameMatching:name section:section manPath:manPath];
+            if (installedName != nil)
+            {
+                name = installedName;
+                filename = [self manFileForName:name section:section manPath:manPath];
+                document = [self documentForTitle:PageTitle(name, section)]; // already open under its own spelling
+            }
+        }
+        if (document == nil)
+        {
+            document = [[ManDocument alloc]
+                            initWithName:name section:section
+                            manPath:manPath title:PageTitle(name, section)];
+            [self addDocument:document];
+            [document makeWindowControllers];
 
-        document = [[ManDocument alloc]
-                        initWithName:name section:section
-                        manPath:manPath title:title];
-        [self addDocument:document];
-        [document makeWindowControllers];
-
-        /* Add the filename to the recent menu */
-        filename = [self manFileForName:name section:section manPath:manPath];
-        if (filename != nil)
-            [self noteNewRecentDocumentURL:[NSURL fileURLWithPath:filename]];
+            /* Add the filename to the recent menu */
+            if (filename != nil)
+                [self noteNewRecentDocumentURL:[NSURL fileURLWithPath:filename]];
+        }
     }
 
     [document showWindows];
