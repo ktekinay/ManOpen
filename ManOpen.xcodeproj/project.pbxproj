@@ -134,6 +134,8 @@
 		08AF76776169FFDF4E496BFB /* MOFormatterCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = 65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */; };
 		767AD373C663FEDBE4536F63 /* MOFormatterCommand.h in Headers */ = {isa = PBXBuildFile; fileRef = 99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */; };
 		8BD3854502A2B6B7AEC363C6 /* MOFormatterCommandTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */; };
+		BC5E45D7769E0FFB59750BBA /* MOFileContentTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0A6CE00323687961D0195727 /* MOFileContentTests.m */; };
+		9608265938A0453E831E993C /* NSData+Utils.m in Sources */ = {isa = PBXBuildFile; fileRef = D39278FA0821FFA400376676 /* NSData+Utils.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -308,6 +310,7 @@
 		65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFormatterCommand.m; sourceTree = "<group>"; };
 		99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOFormatterCommand.h; sourceTree = "<group>"; };
 		79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFormatterCommandTests.m; sourceTree = "<group>"; };
+		0A6CE00323687961D0195727 /* MOFileContentTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFileContentTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -629,6 +632,7 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				0A6CE00323687961D0195727 /* MOFileContentTests.m */,
 				79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */,
 				C5D4EA12EEB4442E994D5A3C /* MOServiceFilesTests.m */,
 				0C4B3A18CE7A51C60AF9D887 /* MOManPageArgumentsTests.m */,
@@ -928,6 +932,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9608265938A0453E831E993C /* NSData+Utils.m in Sources */,
+				BC5E45D7769E0FFB59750BBA /* MOFileContentTests.m in Sources */,
 				8BD3854502A2B6B7AEC363C6 /* MOFormatterCommandTests.m in Sources */,
 				08AF76776169FFDF4E496BFB /* MOFormatterCommand.m in Sources */,
 				805B87ED0B7527F38C65EC4A /* MOServiceFilesTests.m in Sources */,

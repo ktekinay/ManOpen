@@ -6,32 +6,55 @@
 
 @implementation NSData (Utils)
 
+/* YES if `bytes` (of `length`) has the C string `prefix` at `index`. Never reads past `length`. */
+static BOOL HasPrefixAt(const unsigned char *bytes, NSUInteger length, NSUInteger index, const char *prefix)
+{
+    size_t prefixLength = strlen(prefix);
+    return index <= length && length - index >= prefixLength && memcmp(bytes + index, prefix, prefixLength) == 0;
+}
+
 /*
  * Checks the data to see if it looks like the start of an nroff file.
- * Derived from logic in FreeBSD's file(1) command.
+ * Derived from logic in FreeBSD's file(1) command. Every read is checked
+ * against the data's length: NSData isn't NUL-terminated, and an empty or
+ * short header must not read past its end (finding S4).
  */
 - (BOOL)isNroffData
 {
-    const char *bytes = [self bytes];
-    const char *ptr = bytes;
+    const unsigned char *bytes = [self bytes];
+    NSUInteger length = [self length];
+    NSUInteger i = 0;
 
-#define MATCH(str) (strncmp(ptr, str, strlen(str)) == 0)
+    if (bytes == NULL || length == 0)
+        return NO;
 
-    while (isspace(*ptr)) ptr++;
+#define MATCH(str) HasPrefixAt(bytes, length, i, str)
+
+    while (i < length && isspace(bytes[i])) i++;
 
     /* Some X11R6 pages have a weird #pragma line at the start */
     if (MATCH("#pragma"))
     {
-        const char *nextline = strchr(ptr, '\n');
+        const unsigned char *nextline = memchr(bytes + i, '\n', length - i);
         if (nextline != NULL) {
-            ptr = nextline;
-            while (isspace(*ptr)) ptr++;
+            i = (NSUInteger)(nextline - bytes);
+            while (i < length && isspace(bytes[i])) i++;
         }
     }
-            
-    /* If not at the beginning of a line, bail. */
-    if (!(ptr == bytes || *(ptr-1) == '\n' || *(ptr-1) == '\r')) return NO;
 
+    /* A line holding only "." is an empty request, which roff ignores (jq.1 starts with one). */
+    while (i < length && bytes[i] == '.')
+    {
+        NSUInteger j = i + 1;
+        while (j < length && (bytes[j] == ' ' || bytes[j] == '\t')) j++;
+        if (j >= length || (bytes[j] != '\n' && bytes[j] != '\r'))
+            break;
+        i = j;
+        while (i < length && isspace(bytes[i])) i++;
+    }
+
+    /* If not at the beginning of a line, bail. */
+    if (!(i == 0 || bytes[i-1] == '\n' || bytes[i-1] == '\r')) return NO;
 
     /* Try for some common prefixes: .\", '\", '.\", \", and .\<sp> */
     if (MATCH(".\\\""))  return YES;
@@ -45,16 +68,20 @@
      * Now check for .[letter][letter], and .\" again.  In either case,
      * allow spaces after the '.'
      */
-    if (*ptr == '.')
+    if (i < length && bytes[i] == '.')
     {
         /* skip over '.' and whitespace */
-        ptr++;
-        while (isspace(*ptr)) ptr++;
+        i++;
+        while (i < length && isspace(bytes[i])) i++;
 
-        if (isalnum(ptr[0]) && isalnum(ptr[1])) return YES;
-        if (ptr[0] == '\\'  && ptr[1] == '"')   return YES;
+        if (length - i >= 2)
+        {
+            if (isalnum(bytes[i]) && isalnum(bytes[i+1])) return YES;
+            if (bytes[i] == '\\' && bytes[i+1] == '"')    return YES;
+        }
     }
 
+#undef MATCH
     return NO;
 }
 
