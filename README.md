@@ -106,6 +106,7 @@ Version 3.1:
 - Man pages with characters outside ASCII, such as Japanese text or emoji, now show those characters instead of "<?>" when ManOpen was opened from Finder or the Dock.
 - On macOS 26 and later, Edit ▸ Copy URL shows a link icon, like Copy and Paste beside it.
 - ManOpen no longer freezes while a page loads or an Apropos search runs. The window opens right away, showing "Loading…" or "Searching…" until the page or results are ready, and the rest of ManOpen keeps working. Closing a window that's still loading stops its work. Several pages, such as windows being restored at launch, load side by side. When an Apropos search finds nothing, the message appears on its window.
+- A page generated again after a change in Preferences, such as bold or italics, now stays exactly where you were reading. Before, it moved up the page each time. Choosing a section from the Section menu also lands it right at the top of the window, even in a long page.
 - Copy URL now copies `x-man-page://3/printf` for `printf(3)`, the form Terminal opens, instead of `x-man-page://3/printf(3)`.
 - A page containing an extremely long word followed by a section number, such as "(1)", no longer makes formatting fail.
 - Added unit tests. See "Building" above.

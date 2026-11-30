@@ -11,6 +11,7 @@
 #import "ManDocumentController.h"
 #import "NSData+Utils.h"
 #import "MOManPageStyle.h"
+#import "MOTextViewScrolling.h"
 
 @interface ManWindowController ()
 
@@ -274,27 +275,12 @@
 
 - (void)scrollRangeToTop:(NSRange)charRange
 {
-    NSLayoutManager *layout = [self layoutManager];
-    NSRange glyphRange = [layout glyphRangeForCharacterRange:charRange actualCharacterRange:NULL];
-    NSRect rect = [layout boundingRectForGlyphRange:glyphRange inTextContainer:[self textContainer]];
-    CGFloat height = NSHeight([self visibleRect]);
-
-    if (height > 0)
-        rect.size.height = height;
-
-    [self scrollRectToVisible:rect];
+    MOScrollTextViewRangeToTop(self, charRange);
 }
 
 - (NSUInteger)characterIndexAtTop
 {
-    NSLayoutManager *layout = [self layoutManager];
-    NSPoint top = [self visibleRect].origin;
-
-    if (self.textStorage.length == 0)
-        return 0;
-    top.x -= self.textContainerOrigin.x;
-    top.y -= self.textContainerOrigin.y;
-    return [layout characterIndexForGlyphAtIndex:[layout glyphIndexForPoint:top inTextContainer:[self textContainer]]];
+    return MOTextViewCharacterIndexAtTop(self);
 }
 
 - (void)scrollCharacterIndexToTop:(NSUInteger)index

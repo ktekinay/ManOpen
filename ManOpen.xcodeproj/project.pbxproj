@@ -149,6 +149,10 @@
 		EA137F85169E2AC55F1AA540 /* MORenderedPage.h in Headers */ = {isa = PBXBuildFile; fileRef = 678A32E72102B383185D9BB8 /* MORenderedPage.h */; };
 		B86C5B1AF23780411FA0B27D /* MOBackgroundCommandTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */; };
 		9E1F212295034EEF13BAD606 /* MORenderedPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 814EEA32D7A4523C224A983B /* MORenderedPageTests.m */; };
+		3CB3A8AE2F7660F0681FEF1D /* MOTextViewScrolling.m in Sources */ = {isa = PBXBuildFile; fileRef = E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */; };
+		37CE4D71C3EC5DB1E5D999A0 /* MOTextViewScrolling.m in Sources */ = {isa = PBXBuildFile; fileRef = E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */; };
+		9A44B900BF832C330FD076A3 /* MOTextViewScrolling.h in Headers */ = {isa = PBXBuildFile; fileRef = 31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */; };
+		F71A237CDE3E261163DDC394 /* MOTextViewScrollingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -334,6 +338,9 @@
 		678A32E72102B383185D9BB8 /* MORenderedPage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MORenderedPage.h; sourceTree = "<group>"; };
 		F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOBackgroundCommandTests.m; sourceTree = "<group>"; };
 		814EEA32D7A4523C224A983B /* MORenderedPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MORenderedPageTests.m; sourceTree = "<group>"; };
+		E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOTextViewScrolling.m; sourceTree = "<group>"; };
+		31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOTextViewScrolling.h; sourceTree = "<group>"; };
+		2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOTextViewScrollingTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -447,6 +454,7 @@
 		D39278F10821FFA400376676 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */,
 				CD38C748DE840F30982616C1 /* MORenderedPage.m */,
 				E6FF4488EC076AC902EA562F /* MOBackgroundCommand.m */,
 				C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */,
@@ -480,6 +488,7 @@
 		D39278FE0821FFA400376676 /* Headers */ = {
 			isa = PBXGroup;
 			children = (
+				31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */,
 				678A32E72102B383185D9BB8 /* MORenderedPage.h */,
 				F7B6984D935071DC9055F2CF /* MOBackgroundCommand.h */,
 				ACE41AF3965826197AC2072F /* MOMenuIcons.h */,
@@ -661,6 +670,7 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */,
 				814EEA32D7A4523C224A983B /* MORenderedPageTests.m */,
 				F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */,
 				A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */,
@@ -697,6 +707,7 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9A44B900BF832C330FD076A3 /* MOTextViewScrolling.h in Headers */,
 				EA137F85169E2AC55F1AA540 /* MORenderedPage.h in Headers */,
 				DCF0415DA466D980B20EA8B3 /* MOBackgroundCommand.h in Headers */,
 				48652225A3DE22FE9ED5D9D5 /* MOMenuIcons.h in Headers */,
@@ -912,6 +923,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3CB3A8AE2F7660F0681FEF1D /* MOTextViewScrolling.m in Sources */,
 				4988CD9F71CA320E10E75AFD /* MORenderedPage.m in Sources */,
 				FB24A3F00523CCF3B9A3FFD3 /* MOBackgroundCommand.m in Sources */,
 				8BFD88D883877BC2C942C22B /* MOMenuIcons.m in Sources */,
@@ -971,6 +983,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F71A237CDE3E261163DDC394 /* MOTextViewScrollingTests.m in Sources */,
+				37CE4D71C3EC5DB1E5D999A0 /* MOTextViewScrolling.m in Sources */,
 				9E1F212295034EEF13BAD606 /* MORenderedPageTests.m in Sources */,
 				B86C5B1AF23780411FA0B27D /* MOBackgroundCommandTests.m in Sources */,
 				77861B0FCB2802E678811A82 /* MORenderedPage.m in Sources */,
