@@ -98,6 +98,7 @@ Version 3.1:
 - Man pages now always print in the standard light colors, dark text and links on white paper, whether ManOpen is in Light or Dark Mode and whatever colors are set in Preferences.
 - Page names and sections are now checked before ManOpen looks them up, wherever they come from (the Open panel, links, Services, `x-man-page:` URLs, `openman`, or a reopened window), and are passed to `man` exactly as given. Text that can't be a page name, such as one starting with "-", shows "No manual entry."
 - Man pages now open whatever the case of their name, from the Open panel, links, Services and `openman`: "LS" or "Ls" opens `ls`, and "tcl_eval" opens `Tcl_Eval`. The window is titled with the page's own spelling.
+- Fixed the **Open File in ManOpen** service never appearing. It's now offered for files selected in Finder, and for a full path selected as text, such as `/usr/share/man/man1/ls.1` or `~/man/man1/tool.1` (one path per line).
 - Added unit tests. See "Building" above.
 
 Version 3.0:

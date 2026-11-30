@@ -11,6 +11,7 @@
 #import "MOColorDefaults.h"
 #import "MOManPageArguments.h"
 #import "MOManPath.h"
+#import "MOServiceFiles.h"
 #import "MOSectionListing.h"
 #import "PrefPanelController.h"
 
@@ -933,26 +934,33 @@ static BOOL IsSectionWord(NSString *word)
 }
 
 /*" Methods to do the services entries "*/
+/*
+ * "Open File in ManOpen": files selected in Finder, or a path selected as text
+ * (Plans 1a.16).
+ */
 - (void)openFiles:(NSPasteboard *)pboard userData:(NSString *)data error:(NSString **)error
 {
-    NSArray<NSURL *> *fileArray;
-    NSArray *types = [pboard types];
+    NSArray<NSURL *> *fileArray = [pboard readObjectsForClasses:@[[NSURL class]] options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
+    __block NSError *openError = nil;
 
-    if ([types containsObject:(NSString *)kUTTypeFileURL])
+    if (fileArray.count == 0)
+        fileArray = MOFileURLsFromServiceText([pboard stringForType:NSPasteboardTypeString]);
+    if (fileArray.count == 0)
     {
-        fileArray = [pboard readObjectsForClasses:@[[NSURL class]] options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
-        NSUInteger i, count = [fileArray count];
-        __block NSError *openError = nil;
-        for (i=0; i<count; i++)
-        {
-			[self openDocumentWithContentsOfURL:fileArray[i] display:YES completionHandler:^(NSDocument * _Nullable document, BOOL documentWasAlreadyOpen, NSError * _Nullable error) {
-				openError = error;
-			}];
-        }
-        
-        if (error != NULL && openError != nil)
-            *error = [openError localizedDescription];
+        if (error != NULL)
+            *error = NSLocalizedString(@"The selection isn't a file or a full path to one.", @"Error from the Open File in ManOpen service");
+        return;
     }
+    for (NSURL *url in fileArray)
+    {
+        [self openDocumentWithContentsOfURL:url display:YES completionHandler:^(NSDocument * _Nullable document, BOOL documentWasAlreadyOpen, NSError * _Nullable error) {
+            if (error != nil)
+                openError = error;
+        }];
+    }
+
+    if (error != NULL && openError != nil)
+        *error = [openError localizedDescription];
 }
 
 - (void)openSelection:(NSPasteboard *)pboard userData:(NSString *)data error:(NSString **)error
