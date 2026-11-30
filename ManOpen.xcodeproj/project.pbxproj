@@ -130,6 +130,10 @@
 		CA77544728EDE43E6C73F0B2 /* MOServiceFiles.m in Sources */ = {isa = PBXBuildFile; fileRef = 48F4B2694FCB17737CB5E573 /* MOServiceFiles.m */; };
 		D68047F333E2E3F13B920B30 /* MOServiceFiles.h in Headers */ = {isa = PBXBuildFile; fileRef = B2BE82681A55E2716FA82D6C /* MOServiceFiles.h */; };
 		805B87ED0B7527F38C65EC4A /* MOServiceFilesTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C5D4EA12EEB4442E994D5A3C /* MOServiceFilesTests.m */; };
+		383812917AA9DFADCAD3A59A /* MOFormatterCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = 65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */; };
+		08AF76776169FFDF4E496BFB /* MOFormatterCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = 65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */; };
+		767AD373C663FEDBE4536F63 /* MOFormatterCommand.h in Headers */ = {isa = PBXBuildFile; fileRef = 99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */; };
+		8BD3854502A2B6B7AEC363C6 /* MOFormatterCommandTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -301,6 +305,9 @@
 		48F4B2694FCB17737CB5E573 /* MOServiceFiles.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOServiceFiles.m; sourceTree = "<group>"; };
 		B2BE82681A55E2716FA82D6C /* MOServiceFiles.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOServiceFiles.h; sourceTree = "<group>"; };
 		C5D4EA12EEB4442E994D5A3C /* MOServiceFilesTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOServiceFilesTests.m; sourceTree = "<group>"; };
+		65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFormatterCommand.m; sourceTree = "<group>"; };
+		99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOFormatterCommand.h; sourceTree = "<group>"; };
+		79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFormatterCommandTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -414,6 +421,7 @@
 		D39278F10821FFA400376676 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */,
 				48F4B2694FCB17737CB5E573 /* MOServiceFiles.m */,
 				0EAD8A41B96D12DDA22B8094 /* MOManPageArguments.m */,
 				CE84C946FE24269D3FEE473F /* MOColorWellsController.m */,
@@ -443,6 +451,7 @@
 		D39278FE0821FFA400376676 /* Headers */ = {
 			isa = PBXGroup;
 			children = (
+				99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */,
 				B2BE82681A55E2716FA82D6C /* MOServiceFiles.h */,
 				19507EA724BF457D019510C6 /* MOManPageArguments.h */,
 				4B06082E56515CAFF4B2505B /* MOColorWellsController.h */,
@@ -620,6 +629,7 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */,
 				C5D4EA12EEB4442E994D5A3C /* MOServiceFilesTests.m */,
 				0C4B3A18CE7A51C60AF9D887 /* MOManPageArgumentsTests.m */,
 				56E24B5BF6468418EEDE19FD /* MOColorWellsControllerTests.m */,
@@ -650,6 +660,7 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				767AD373C663FEDBE4536F63 /* MOFormatterCommand.h in Headers */,
 				D68047F333E2E3F13B920B30 /* MOServiceFiles.h in Headers */,
 				7041134EF81785834DC39711 /* MOManPageArguments.h in Headers */,
 				FC8FBA348F9C20DBEF69DEDA /* MOColorWellsController.h in Headers */,
@@ -861,6 +872,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				383812917AA9DFADCAD3A59A /* MOFormatterCommand.m in Sources */,
 				9C235CF075EA38AA9FF8EED2 /* MOServiceFiles.m in Sources */,
 				1229BB8A35A334C752F9B272 /* MOManPageArguments.m in Sources */,
 				17F98387EF5E1C33C81B35B1 /* MOColorWellsController.m in Sources */,
@@ -916,6 +928,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8BD3854502A2B6B7AEC363C6 /* MOFormatterCommandTests.m in Sources */,
+				08AF76776169FFDF4E496BFB /* MOFormatterCommand.m in Sources */,
 				805B87ED0B7527F38C65EC4A /* MOServiceFilesTests.m in Sources */,
 				CA77544728EDE43E6C73F0B2 /* MOServiceFiles.m in Sources */,
 				AAF941F1C064EC107CD3CF71 /* MOManPageArgumentsTests.m in Sources */,

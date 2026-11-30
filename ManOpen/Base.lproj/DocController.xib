@@ -347,7 +347,7 @@ Man pages are organized by type into "sections".  For example, user command-line
 
 When Open is chosen on the Open Titles panel, the actual man(1) program is used to generate the page, with the results being displayed in a new man page window.  If multiple words are entered, a man page window will be opened for each word.
 
-An explicit man page file (included gzipped man files) can be opened using the standard file panel, available from the "Open File..." menu item.  If the file appears to be nroff(1) source, the Nroff command as specified in the preferences is used to format it, otherwise it is assumed the file is preformatted.  The results are displayed in a man page window.
+An explicit man page file (included gzipped man files) can be opened using the standard file panel, available from the "Open File..." menu item.  If the file appears to be man page source, the formatter specified in the preferences is used to format it, otherwise it is assumed the file is preformatted.  The results are displayed in a man page window.
 
 </mutableString>
                                             <attributes>
@@ -498,7 +498,7 @@ The font used for display can be set.  For best results, this should be a fixed-
 
 The background color, text color, and link color can be set. 
 
-The nroff formatting command used for opening nroff-source files can be specified.  By default, this is set to the same command that man(1) uses internally.  This is meant for people who have installed other nroff formatting packages on their system and want to use them instead; otherwise this setting should be left alone.  A '%@' in the string will be replaced by the filename.
+The formatter used for opening man page source files can be specified.  By default, this is mandoc(1), the same formatter that man(1) uses.  This is meant for people who have installed other formatting packages on their system and want to use them instead; otherwise this setting should be left alone.  A '%@' in the string will be replaced by the filename.
 
 Finally, the list of paths searched for manual pages can be specified.  By default, these are the standard system path plus the typical path for third-party pages; more paths can be added if necessary.  Drag and drop to change the order of the path, and use the "+" button or drag folders from Finder to add more.  Copy and paste of colon-separated paths is also supported. These paths will be passed to the man(1) command using the -M flag.
 </mutableString>

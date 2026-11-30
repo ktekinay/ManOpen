@@ -9,6 +9,7 @@
 #import "MOManPagePrinting.h"
 #import "MOManPageStyle.h"
 #import "MOManPageArguments.h"
+#import "MOFormatterCommand.h"
 
 @interface ManDocument ()
 /* The command the page was generated from, before the cat2rtf filter. */
@@ -231,27 +232,9 @@
 
 - (void)loadManFile:(NSString *)filename isGzip:(BOOL)isGzip
 {
-    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    NSString *nroffFormat = [defaults stringForKey:@"NroffCommand"];
-    NSString *nroffCommand;
-    BOOL     hasQuote = ([nroffFormat rangeOfString:@"'%@'"].length > 0);
+    NSString *format = [[NSUserDefaults standardUserDefaults] stringForKey:MOFormatterCommandKey] ?: MODefaultFormatterCommand;
 
-    /* If Gzip, change the command into a filter of the output of gzcat.  I'm
-       getting the feeling that the customizable nroff command is more trouble
-       than it's worth, especially now that OSX uses the good version of gnroff */
-    if (isGzip)
-    {
-        NSString *repl = hasQuote? @"'%@'" : @"%@";
-        NSRange replRange = [nroffFormat rangeOfString:repl];
-        if (replRange.length > 0) {
-			NSMutableString *formatCopy = nroffFormat.mutableCopy;
-            [formatCopy replaceCharactersInRange:replRange withString:@""];
-            nroffFormat = [NSString stringWithFormat:@"/usr/bin/gzip -dc %@ | %@", repl, formatCopy];
-        }
-    }
-    
-    nroffCommand = [NSString stringWithFormat:nroffFormat, EscapePath(filename, !hasQuote)];
-    [self loadCommand:nroffCommand];
+    [self loadCommand:MOFormatterCommandForFile(format, filename, isGzip)];
 }
 
 - (void)loadCatFile:(NSString *)filename isGzip:(BOOL)isGzip
@@ -352,7 +335,7 @@
 
     self.hasLoaded = NO;
     if (fileURL != nil)
-        [self readFromURL:fileURL ofType:fileType error:NULL]; // builds the nroff command again from Preferences
+        [self readFromURL:fileURL ofType:fileType error:NULL]; // builds the formatter command again from Preferences
     else
         [self loadCommand:self.sourceCommand];
 

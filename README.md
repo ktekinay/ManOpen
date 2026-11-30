@@ -90,7 +90,7 @@ Version 3.1:
 - Fixed `openman` opening the Title panel under the requested page when ManOpen was running with no windows open and "Open title panel when no windows" was on.
 - "Open title panel when no windows" now counts every ManOpen window, including Preferences and the Help and search panels: clicking the Dock icon brings an open window forward, or restores a minimized page, instead of opening the Title panel. The Title panel now waits a moment before opening, at launch and when ManOpen is brought forward, and doesn't open if a page arrives in the meantime (from Terminal, a link, Services, or Finder) or if you switch to another app.
 - The text fields in the Open Man Page and Apropos panels now use the standard system font, like the rest of the panels, instead of a smaller Helvetica.
-- Changes in Preferences to the man page font, colors, bold and italic settings, and the nroff command now apply right away to open man pages, which keep their place on the page. Previously, open pages changed only when reopened.
+- Changes in Preferences to the man page font, colors, bold and italic settings, and the formatter for man page files now apply right away to open man pages, which keep their place on the page. Previously, open pages changed only when reopened.
 - The Font and Color panels opened from Preferences now stay in front until you click OK or Cancel (Return or Escape). Open man pages show the change while you choose; Cancel puts back the previous font or color.
 - A new **Restore Default Font** button in Preferences ▸ Appearance goes back to the default font: the system's fixed-width font (Menlo) at 12 points.
 - Links now use the system link color by default, so they're readable in Dark Mode and with Increase Contrast. If your link color was still the old default blue, it switches to the new default automatically; colors you chose are kept. A new **Restore Default Colors** button in Preferences ▸ Appearance goes back to the system colors.
@@ -99,6 +99,7 @@ Version 3.1:
 - Page names and sections are now checked before ManOpen looks them up, wherever they come from (the Open panel, links, Services, `x-man-page:` URLs, `openman`, or a reopened window), and are passed to `man` exactly as given. Text that can't be a page name, such as one starting with "-", shows "No manual entry."
 - Man pages now open whatever the case of their name, from the Open panel, links, Services and `openman`: "LS" or "Ls" opens `ls`, and "tcl_eval" opens `Tcl_Eval`. The window is titled with the page's own spelling.
 - Fixed the **Open File in ManOpen** service never appearing. It's now offered for files selected in Finder, and for a full path selected as text, such as `/usr/share/man/man1/ls.1` or `~/man/man1/tool.1` (one path per line).
+- Fixed man page files showing "No manual entry." when opened from Finder, File ▸ Open, Open Recent or the Open File in ManOpen service. They were formatted with `nroff`, which macOS no longer includes; ManOpen now uses `mandoc`, the formatter `man` itself uses. If your preferences still hold the old `nroff` command, it's replaced automatically; a command you changed yourself is kept. In Preferences, the setting is now called "Formatter for man page files".
 - Added unit tests. See "Building" above.
 
 Version 3.0:

@@ -8,6 +8,7 @@
 #import "MOModalPanel.h"
 #import "MOColorWellsController.h"
 #import "MOFontDefaults.h"
+#import "MOFormatterCommand.h"
 
 @implementation NSUserDefaults (ManOpenPreferences)
 
@@ -39,9 +40,8 @@
     NSUserDefaults *userDefaults = [NSUserDefaults standardUserDefaults];
     NSFileManager *manager = [NSFileManager defaultManager];
     NSDictionary *defaults;
-    NSString *nroff   = @"nroff -mandoc '%@'";
-
     MOMigrateColorDefaults(userDefaults); // drop stored copies of the old fixed link color and of the page colors (B18)
+    MOMigrateFormatterCommand(userDefaults); // the old default used nroff, which macOS no longer has (R1)
     NSMutableArray *manpath = [[[userDefaults stringForKey:@"ManPath"] componentsSeparatedByString:@":"] mutableCopy];  // historical name
     
     if (!manpath)
@@ -71,7 +71,7 @@
                 @NO,            @"QuitWhenLastClosed",
                 @NO,            @"UseItalics",
                 @YES,           @"UseBold",
-                nroff,          @"NroffCommand",
+                MODefaultFormatterCommand, MOFormatterCommandKey,
                 manpath,        @"ManPathArray",
                 @NO,            @"KeepPanelsOpen",
                 // No colors: one that isn't stored is the system default for its
