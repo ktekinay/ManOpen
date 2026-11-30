@@ -183,9 +183,21 @@
      */
     static void emitUnicode(unsigned charNum)
     {
-        short rtfVal = charNum;
-        char rtfBuf[20];
-        snprintf(rtfBuf, sizeof(rtfBuf), "{\\uc1\\u%hd?}", rtfVal);
+        char rtfBuf[40];
+
+        /* Above U+FFFF (emoji, some symbols) RTF needs a UTF-16 surrogate pair (finding Q19). */
+        if (charNum > 0xFFFF && charNum <= 0x10FFFF)
+        {
+            unsigned offset = charNum - 0x10000;
+            short high = (short)(0xD800 + (offset >> 10));
+            short low = (short)(0xDC00 + (offset & 0x3FF));
+            snprintf(rtfBuf, sizeof(rtfBuf), "{\\uc1\\u%hd?\\u%hd?}", high, low);
+        }
+        else
+        {
+            short rtfVal = (short)charNum; /* RTF's number is signed: U+8000 and up are negative */
+            snprintf(rtfBuf, sizeof(rtfBuf), "{\\uc1\\u%hd?}", rtfVal);
+        }
         emitString(rtfBuf);
     }
 
