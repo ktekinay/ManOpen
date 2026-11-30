@@ -23,3 +23,11 @@ NSDictionary<NSString *, NSString *> *MOCommandEnvironment(NSDictionary<NSString
 
     return [environment copy];
 }
+
+NSString *MOStringFromCommandOutput(NSData *output)
+{
+    if (output == nil)
+        return nil;
+    return [[NSString alloc] initWithData:output encoding:NSUTF8StringEncoding]
+        ?: [[NSString alloc] initWithData:output encoding:NSISOLatin1StringEncoding];
+}

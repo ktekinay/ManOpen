@@ -28,4 +28,11 @@ NS_ASSUME_NONNULL_BEGIN
 NSDictionary<NSString *, NSString *> *MOCommandEnvironment(NSDictionary<NSString *, NSString *> * _Nullable inherited,
                                                            NSDictionary<NSString *, NSString *> * _Nullable extra);
 
+/*
+ * The text a command wrote (finding Q7): UTF-8, which man and apropos write on
+ * current macOS, so "™" and "‘" come through; Latin-1 if it isn't valid UTF-8,
+ * which accepts any bytes. nil only for nil data.
+ */
+NSString * _Nullable MOStringFromCommandOutput(NSData * _Nullable output);
+
 NS_ASSUME_NONNULL_END

@@ -7,6 +7,7 @@
 #import "MORestorationState.h"
 #import "MOAproposTable.h"
 #import "MOAproposPrinting.h"
+#import "MOCommandEnvironment.h"
 
 /* Preferences for the results table. (NSTableView's own autosave isn't used: it
    restored saved column orders, and Name must always be first.) */
@@ -67,8 +68,7 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
     
     [command appendFormat:@" %@", EscapePath(apropos, YES)];
     output = [docController dataByExecutingCommand:command manPath:manPath];
-    /* The whatis database appears to not be UTF8 -- at least, UTF8 can fail, even on 10.7 */
-	[self parseOutput:[[NSString alloc] initWithData:output encoding:NSASCIIStringEncoding]];
+	[self parseOutput:MOStringFromCommandOutput(output)]; // UTF-8, or Latin-1 if it isn't valid UTF-8
 }
 
 - (instancetype)initWithString:(NSString *)apropos manPath:(NSString *)manPath title:(NSString *)aTitle
