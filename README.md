@@ -100,6 +100,11 @@ Version 3.1:
 - Man pages now open whatever the case of their name, from the Open panel, links, Services and `openman`: "LS" or "Ls" opens `ls`, and "tcl_eval" opens `Tcl_Eval`. The window is titled with the page's own spelling.
 - Fixed the **Open File in ManOpen** service never appearing. It's now offered for files selected in Finder, and for a full path selected as text, such as `/usr/share/man/man1/ls.1` or `~/man/man1/tool.1` (one path per line).
 - Fixed man page files showing "No manual entry." when opened from Finder, File ▸ Open, Open Recent or the Open File in ManOpen service. They were formatted with `nroff`, which macOS no longer includes; ManOpen now uses `mandoc`, the formatter `man` itself uses. If your preferences still hold the old `nroff` command, it's replaced automatically; a command you changed yourself is kept. In Preferences, the setting is now called "Formatter for man page files".
+- Man page files in non-Latin scripts, such as Japanese, Russian or Arabic, now open: one starting with text in such a script was refused as binary. Files that start with an empty "." line, such as `jq.1`, are now formatted instead of shown as raw source, and very short or empty files are checked safely.
+- Characters above U+FFFF, such as emoji and mathematical letters, now show correctly in man pages instead of as invisible characters.
+- Apropos and List Pages windows now show characters such as "™" and curly quotes correctly instead of garbled.
+- Copy URL now copies `x-man-page://3/printf` for `printf(3)`, the form Terminal opens, instead of `x-man-page://3/printf(3)`.
+- A page containing an extremely long word followed by a section number, such as "(1)", no longer makes formatting fail.
 - Added unit tests. See "Building" above.
 
 Version 3.0:
