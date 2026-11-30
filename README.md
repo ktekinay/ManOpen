@@ -103,6 +103,7 @@ Version 3.1:
 - Man page files in non-Latin scripts, such as Japanese, Russian or Arabic, now open: one starting with text in such a script was refused as binary. Files that start with an empty "." line, such as `jq.1`, are now formatted instead of shown as raw source, and very short or empty files are checked safely.
 - Characters above U+FFFF, such as emoji and mathematical letters, now show correctly in man pages instead of as invisible characters.
 - Apropos and List Pages windows now show characters such as "™" and curly quotes correctly instead of garbled.
+- Man pages with characters outside ASCII, such as Japanese text or emoji, now show those characters instead of "<?>" when ManOpen was opened from Finder or the Dock.
 - Copy URL now copies `x-man-page://3/printf` for `printf(3)`, the form Terminal opens, instead of `x-man-page://3/printf(3)`.
 - A page containing an extremely long word followed by a section number, such as "(1)", no longer makes formatting fail.
 - Added unit tests. See "Building" above.
