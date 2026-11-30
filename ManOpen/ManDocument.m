@@ -10,19 +10,25 @@
 #import "MOManPageStyle.h"
 #import "MOManPageArguments.h"
 #import "MOFormatterCommand.h"
+#import "MOBackgroundCommand.h"
+#import "MORenderedPage.h"
 
 @interface ManDocument ()
 /* The command the page was generated from, before the cat2rtf filter. */
 @property(nonatomic, copy) NSString *sourceCommand;
+/* The page being generated off the main thread (Plans 6.4), until it's ready. */
+@property(nonatomic, strong) MOBackgroundCommand *loading;
+/* The page, generated but not shown yet: the window may not be loaded. */
+@property(nonatomic, strong) MORenderedPage *readyPage;
+/* Run once the next page is shown (a reload keeps the reader's place). */
+@property(nonatomic, copy) void (^afterShowing)(void);
 @end
 
 
 @implementation ManDocument
 
-+ (BOOL)canConcurrentlyReadDocumentsOfType:(NSString *)typeName
-{
-    return YES;
-}
+/* Reading only starts generating the page, on the main thread; the work itself
+   happens in the background (Plans 6.4, finding Q6). So no concurrent reading. */
 
 - (void)_loadDocumentWithName:(NSString *)name
                       section:(NSString *)section
@@ -49,7 +55,9 @@
     if (arguments == nil)
     {
         self.sourceCommand = nil;
-        self.taskData = nil;
+        [self.loading cancel];
+        self.loading = nil;
+        self.readyPage = [MORenderedPage noManualEntry];
         [self showData];
         return;
     }
@@ -86,110 +94,42 @@
     return ([self fileURL] != nil)? [super displayName] : [self shortTitle];
 }
 
-- (void)addSectionHeader:(NSString *)header range:(NSRange)range
-{
-    /* Make sure it is a header -- error text sometimes is not Courier, so it gets passed in here. */
-    if ([header rangeOfCharacterFromSet:[NSCharacterSet uppercaseLetterCharacterSet]].length > 0 &&
-        [header rangeOfCharacterFromSet:[NSCharacterSet lowercaseLetterCharacterSet]].length == 0)
-    {
-        NSString *label = header;
-        int count = 1;
-
-        /* Check for dups (e.g. lesskey(1) ) */
-        while ([self.sections containsObject:label]) {
-            count++;
-            label = [NSString stringWithFormat:@"%@ [%d]", header, count];
-        }
-
-        [self.sections addObject:label];
-        [self.sectionRanges addObject:[NSValue valueWithRange:range]];
-    }
-}
-
+/* Shows the page once it's generated and the window is loaded, whichever comes last. */
 - (void)showData
 {
 	@autoreleasepool
 	{
-		NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-		NSTextStorage *storage = nil;
-		NSFont        *manFont = [defaults manFont];
-		NSColor       *linkColor = MOManPageLinkColor();
-		NSColor       *textColor = MOManPageTextColor();
-		NSColor       *backgroundColor = MOManPageBackgroundColor();
         ManWindowController *manWC = self.windowControllers.firstObject;
-		
-		if (manWC.textView == nil || self.hasLoaded) return;
-		
-		if ([self.taskData isRTFData])
-		{
-			storage = [[NSTextStorage alloc] initWithRTF:self.taskData documentAttributes:NULL];
-		}
-		else if (self.taskData != nil)
-		{
-			storage = [[NSTextStorage alloc] initWithHTML:self.taskData documentAttributes:NULL];
-		}
-		
-		if (storage == nil)
-			storage = [[NSTextStorage alloc] init];
-		
-		if ([[storage string] rangeOfCharacterFromSet:[NSCharacterSet letterCharacterSet]].length == 0)
-		{
-			[[storage mutableString] setString:@"\nNo manual entry."];
-		}
-		
-		if (self.sections == nil) {
-			self.sections = [[NSMutableArray alloc] init];
-			self.sectionRanges = [[NSMutableArray alloc] init];
-		}
-		[self.sections removeAllObjects];
-		[self.sectionRanges removeAllObjects];
-		
-		/* Find the section headings, then apply the user's font and colors */
-		if (storage != nil)
-		{
-			NSUInteger currIndex = 0;
-			
-			while (currIndex < [storage length])
-			{
-				NSRange currRange;
-				NSDictionary *attribs = [storage attributesAtIndex:currIndex effectiveRange:&currRange];
-				NSFont       *font = [attribs objectForKey:NSFontAttributeName];
-				
-				/* We mark "sections" with Helvetica fonts */
-				if (font != nil && ![[font familyName] isEqualToString:@"Courier"]) {
-					[self addSectionHeader:[[storage string] substringWithRange:currRange] range:currRange];
-				}
-				currIndex = NSMaxRange(currRange);
-			}
-			
-			@try
-			{
-				MOApplyManPageStyle(storage, manFont, textColor);
-			}
-			@catch (NSException *localException)
-			{
-				NSLog(@"Exception during formatting: %@", localException);
-			}
-			
-			[manWC.textView.layoutManager replaceTextStorage:storage];
-			[manWC.textView.window invalidateCursorRectsForView:manWC.textView];
-		}
-		
-        manWC.textView.linkTextAttributes = MOManPageLinkAttributes(manWC.textView.linkTextAttributes, linkColor);
-		[manWC.textView setBackgroundColor:backgroundColor];
+        MORenderedPage *page = self.readyPage;
+
+		if (manWC.textView == nil || page == nil) return;
+        self.readyPage = nil;
+
+        [page resolveOnMainThread];
+        NSTextStorage *storage = page.text;
+        self.sections = [page.sections mutableCopy];
+        self.sectionRanges = [page.sectionRanges mutableCopy];
+
+        /* The user's font and colors. On the main thread: it uses NSFontManager. */
+        @try
+        {
+            MOApplyManPageStyle(storage, [[NSUserDefaults standardUserDefaults] manFont], MOManPageTextColor());
+        }
+        @catch (NSException *localException)
+        {
+            NSLog(@"Exception during formatting: %@", localException);
+        }
+
+        [manWC.textView.layoutManager replaceTextStorage:storage];
+        [manWC.textView.window invalidateCursorRectsForView:manWC.textView];
+        manWC.textView.linkTextAttributes = MOManPageLinkAttributes(manWC.textView.linkTextAttributes, MOManPageLinkColor());
+		[manWC.textView setBackgroundColor:MOManPageBackgroundColor()];
         [manWC.textView.window.toolbar validateVisibleItems];
-		
-		/*
-		 * The 10.7 document reloading stuff can cause the loading methods to be invoked more than
-		 * once, and the second time through we have thrown away our raw data.  Probably indicates
-		 * some overkill code elsewhere on my part, but putting in the hadLoaded guard to only
-		 * avoid doing anything after we have loaded real data seems to help.
-		 */
-		if (self.taskData != nil)
-			self.hasLoaded = YES;
-		
-		// no need to keep around rtf data
-        self.taskData = nil;
+
+        void (^afterShowing)(void) = self.afterShowing;
+        self.afterShowing = nil;
+        if (afterShowing != nil)
+            afterShowing();
 	}
 }
 
@@ -211,16 +151,34 @@
     return command;
 }
 
+/*
+ * Generates the page in the background (Plans 6.4): the window shows at once,
+ * with "Loading…" until the page is ready. A load still running is replaced.
+ */
 - (void)loadCommand:(NSString *)command
 {
-    ManDocumentController *docController = [ManDocumentController sharedDocumentController];
     NSString *fullCommand = [NSString stringWithFormat:@"%@ | %@", command, [self filterCommand]];
-	
-    self.sourceCommand = command;
-    self.taskData = nil;
-    self.taskData = [docController dataByExecutingCommand:fullCommand];
+    __weak ManDocument *weakSelf = self;
 
-    [self showData];
+    self.sourceCommand = command;
+    [self.loading cancel];
+    self.readyPage = nil;
+    self.loading = [MOBackgroundCommand runCommand:fullCommand extraEnvironment:nil process:^id(NSData *output) {
+        return [MORenderedPage pageFromOutput:output];
+    } completion:^(MORenderedPage *page) {
+        ManDocument *document = weakSelf;
+        document.loading = nil;
+        document.readyPage = page;
+        [document showData];
+    }];
+}
+
+/* Stops generating a page nobody will see (Plans 6.4, A4). */
+- (void)close
+{
+    [self.loading cancel];
+    self.loading = nil;
+    [super close];
 }
 
 - (void)loadManFile:(NSString *)filename isGzip:(BOOL)isGzip
@@ -262,14 +220,7 @@
                    type,   MORestoreFileTypeKey,
                    nil];
 
-    if (self.taskData == nil)
-    {
-        NSDictionary *errorDetail = [NSDictionary dictionaryWithObject:@"Could not read manual data" forKey:NSLocalizedDescriptionKey];
-        if (error != NULL)
-            *error = [NSError errorWithDomain:@"ManOpen" code:0 userInfo:errorDetail];
-        return NO;
-    }
-
+    // The page is being generated; whatever comes out (or "No manual entry.") is shown.
     return YES;
 }
 
@@ -325,19 +276,23 @@
     NSArray<NSString *> *oldSections = [self.sections copy] ?: @[];
     NSArray<NSValue *> *oldRanges = [self.sectionRanges copy] ?: @[];
     NSArray<NSValue *> *oldSelection = textView.selectedRanges;
+    __weak ManDocument *weakSelf = self;
 
-    self.hasLoaded = NO;
+    // The old text stays until the new is ready (Plans 6.4, A5); then the reader keeps their place.
+    self.afterShowing = ^{
+        ManDocument *document = weakSelf;
+        ManTextView *shownView = ((ManWindowController *)document.windowControllers.firstObject).textView;
+        if (shownView == nil)
+            return;
+        if ([shownView.string isEqualToString:oldText] && oldSelection != nil)
+            shownView.selectedRanges = oldSelection;
+        [shownView scrollCharacterIndexToTop:MOAnchorAfterReload(oldText, oldTop, oldSections, oldRanges,
+                                                                 shownView.string, document.sections ?: @[], document.sectionRanges ?: @[])];
+    };
     if (fileURL != nil)
         [self readFromURL:fileURL ofType:fileType error:NULL]; // builds the formatter command again from Preferences
     else
         [self loadCommand:self.sourceCommand];
-
-    if (textView == nil)
-        return;
-    if ([textView.string isEqualToString:oldText] && oldSelection != nil)
-        textView.selectedRanges = oldSelection;
-    [textView scrollCharacterIndexToTop:MOAnchorAfterReload(oldText, oldTop, oldSections, oldRanges,
-                                                            textView.string, self.sections ?: @[], self.sectionRanges ?: @[])];
 }
 
 /* Always use global page layout */

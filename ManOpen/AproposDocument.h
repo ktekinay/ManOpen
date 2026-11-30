@@ -10,7 +10,6 @@
 @property(nonatomic,retain) IBOutlet NSTableColumn *titleColumn;
 
 - (id)initWithString:(NSString *)apropos manPath:(NSString *)manPath title:(NSString *)title;
-- (void)parseOutput:(NSString *)output;
 
 - (IBAction)saveCurrentWindowSize:(id)sender;
 - (IBAction)openManPages:(id)sender;

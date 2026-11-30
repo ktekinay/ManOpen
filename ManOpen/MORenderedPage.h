@@ -1,0 +1,42 @@
+//
+//  MORenderedPage.h
+//  ManOpen (Application)
+//
+//  Created by Kem Tekinay on 11/30/26.
+//
+
+#import <AppKit/AppKit.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/*
+ * A man page ready to show: its text and its section headings (Plans 6.4).
+ * Built off the main thread from what cat2rtf wrote; the window then only
+ * applies the user's font and puts the text in place.
+ */
+@interface MORenderedPage : NSObject
+
+/*
+ * The page from cat2rtf's output. RTF is parsed here, on any thread. Other
+ * data (HTML, which only the main thread may parse) is kept in `htmlData`
+ * for -resolveOnMainThread. Output with no letters, or none at all, is
+ * "No manual entry.".
+ */
++ (instancetype)pageFromOutput:(nullable NSData *)output;
+
+/* "No manual entry.", for a name that can't be a page (nothing ran). */
++ (instancetype)noManualEntry;
+
+@property(nonatomic, readonly) NSTextStorage *text;
+/* Each heading once, without its line break; a repeated one gets " [2]", " [3]"... (lesskey(1) has two). */
+@property(nonatomic, readonly) NSArray<NSString *> *sections;
+@property(nonatomic, readonly) NSArray<NSValue *> *sectionRanges;
+
+/* Data that has to be parsed on the main thread, or nil. */
+@property(nonatomic, readonly, nullable) NSData *htmlData;
+/* Parses `htmlData`, if any. Main thread only. */
+- (void)resolveOnMainThread;
+
+@end
+
+NS_ASSUME_NONNULL_END

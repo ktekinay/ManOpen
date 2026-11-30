@@ -141,6 +141,14 @@
 		8B4FEE23E040751099CE27F2 /* MOMenuIcons.m in Sources */ = {isa = PBXBuildFile; fileRef = C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */; };
 		48652225A3DE22FE9ED5D9D5 /* MOMenuIcons.h in Headers */ = {isa = PBXBuildFile; fileRef = ACE41AF3965826197AC2072F /* MOMenuIcons.h */; };
 		5B306095BEEE562FCF3857E3 /* MOMenuIconsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */; };
+		FB24A3F00523CCF3B9A3FFD3 /* MOBackgroundCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = E6FF4488EC076AC902EA562F /* MOBackgroundCommand.m */; };
+		2C33B3758DB3878872FFDDAA /* MOBackgroundCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = E6FF4488EC076AC902EA562F /* MOBackgroundCommand.m */; };
+		DCF0415DA466D980B20EA8B3 /* MOBackgroundCommand.h in Headers */ = {isa = PBXBuildFile; fileRef = F7B6984D935071DC9055F2CF /* MOBackgroundCommand.h */; };
+		4988CD9F71CA320E10E75AFD /* MORenderedPage.m in Sources */ = {isa = PBXBuildFile; fileRef = CD38C748DE840F30982616C1 /* MORenderedPage.m */; };
+		77861B0FCB2802E678811A82 /* MORenderedPage.m in Sources */ = {isa = PBXBuildFile; fileRef = CD38C748DE840F30982616C1 /* MORenderedPage.m */; };
+		EA137F85169E2AC55F1AA540 /* MORenderedPage.h in Headers */ = {isa = PBXBuildFile; fileRef = 678A32E72102B383185D9BB8 /* MORenderedPage.h */; };
+		B86C5B1AF23780411FA0B27D /* MOBackgroundCommandTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */; };
+		9E1F212295034EEF13BAD606 /* MORenderedPageTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 814EEA32D7A4523C224A983B /* MORenderedPageTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -320,6 +328,12 @@
 		C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOMenuIcons.m; sourceTree = "<group>"; };
 		ACE41AF3965826197AC2072F /* MOMenuIcons.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOMenuIcons.h; sourceTree = "<group>"; };
 		A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOMenuIconsTests.m; sourceTree = "<group>"; };
+		E6FF4488EC076AC902EA562F /* MOBackgroundCommand.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOBackgroundCommand.m; sourceTree = "<group>"; };
+		F7B6984D935071DC9055F2CF /* MOBackgroundCommand.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOBackgroundCommand.h; sourceTree = "<group>"; };
+		CD38C748DE840F30982616C1 /* MORenderedPage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MORenderedPage.m; sourceTree = "<group>"; };
+		678A32E72102B383185D9BB8 /* MORenderedPage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MORenderedPage.h; sourceTree = "<group>"; };
+		F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOBackgroundCommandTests.m; sourceTree = "<group>"; };
+		814EEA32D7A4523C224A983B /* MORenderedPageTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MORenderedPageTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -433,6 +447,8 @@
 		D39278F10821FFA400376676 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				CD38C748DE840F30982616C1 /* MORenderedPage.m */,
+				E6FF4488EC076AC902EA562F /* MOBackgroundCommand.m */,
 				C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */,
 				65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */,
 				48F4B2694FCB17737CB5E573 /* MOServiceFiles.m */,
@@ -464,6 +480,8 @@
 		D39278FE0821FFA400376676 /* Headers */ = {
 			isa = PBXGroup;
 			children = (
+				678A32E72102B383185D9BB8 /* MORenderedPage.h */,
+				F7B6984D935071DC9055F2CF /* MOBackgroundCommand.h */,
 				ACE41AF3965826197AC2072F /* MOMenuIcons.h */,
 				99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */,
 				B2BE82681A55E2716FA82D6C /* MOServiceFiles.h */,
@@ -643,6 +661,8 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				814EEA32D7A4523C224A983B /* MORenderedPageTests.m */,
+				F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */,
 				A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */,
 				1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */,
 				0A6CE00323687961D0195727 /* MOFileContentTests.m */,
@@ -677,6 +697,8 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EA137F85169E2AC55F1AA540 /* MORenderedPage.h in Headers */,
+				DCF0415DA466D980B20EA8B3 /* MOBackgroundCommand.h in Headers */,
 				48652225A3DE22FE9ED5D9D5 /* MOMenuIcons.h in Headers */,
 				767AD373C663FEDBE4536F63 /* MOFormatterCommand.h in Headers */,
 				D68047F333E2E3F13B920B30 /* MOServiceFiles.h in Headers */,
@@ -890,6 +912,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4988CD9F71CA320E10E75AFD /* MORenderedPage.m in Sources */,
+				FB24A3F00523CCF3B9A3FFD3 /* MOBackgroundCommand.m in Sources */,
 				8BFD88D883877BC2C942C22B /* MOMenuIcons.m in Sources */,
 				383812917AA9DFADCAD3A59A /* MOFormatterCommand.m in Sources */,
 				9C235CF075EA38AA9FF8EED2 /* MOServiceFiles.m in Sources */,
@@ -947,6 +971,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9E1F212295034EEF13BAD606 /* MORenderedPageTests.m in Sources */,
+				B86C5B1AF23780411FA0B27D /* MOBackgroundCommandTests.m in Sources */,
+				77861B0FCB2802E678811A82 /* MORenderedPage.m in Sources */,
+				2C33B3758DB3878872FFDDAA /* MOBackgroundCommand.m in Sources */,
 				5B306095BEEE562FCF3857E3 /* MOMenuIconsTests.m in Sources */,
 				8B4FEE23E040751099CE27F2 /* MOMenuIcons.m in Sources */,
 				672EF56EA75DF7402BB48A62 /* MOPageConverterTests.m in Sources */,

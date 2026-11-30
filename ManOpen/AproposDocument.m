@@ -8,6 +8,7 @@
 #import "MOAproposTable.h"
 #import "MOAproposPrinting.h"
 #import "MOCommandEnvironment.h"
+#import "MOBackgroundCommand.h"
 
 /* Preferences for the results table. (NSTableView's own autosave isn't used: it
    restored saved column orders, and Name must always be first.) */
@@ -33,20 +34,22 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
 @property(nonatomic,retain) NSString *searchString;
 @property(nonatomic,retain) NSString *title;
 @property(nonatomic,retain) NSMutableArray<NSDictionary<NSString *, NSString *> *> *titlesAndDescriptions; // duplicates are removed by MOAproposRowsFromOutput()
+/* The search running in the background (Plans 6.4), until it's done. */
+@property(nonatomic,strong) MOBackgroundCommand *searching;
+/* "Searching…", over the table while the search runs. */
+@property(nonatomic,strong) NSTextField *searchingLabel;
+/* Whether finding nothing says so (not for a restored window). */
+@property(nonatomic) BOOL reportsNothingFound;
 @end
 
 @implementation AproposDocument
 
-+ (BOOL)canConcurrentlyReadDocumentsOfType:(NSString *)typeName
-{
-    return YES;
-}
+/* Searching runs in the background (Plans 6.4); nothing is read concurrently (Q6). */
 
 - (void)_loadWithString:(NSString *)apropos manPath:(NSString *)manPath title:(NSString *)aTitle
 {
     ManDocumentController *docController = [ManDocumentController sharedDocumentController];
     NSMutableString *command = [docController manCommandWithManPath:manPath];
-    NSData *output;
     
     self.titlesAndDescriptions = [[NSMutableArray alloc] init];
 	self.title = aTitle;
@@ -67,8 +70,20 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
     [command setString:@"/usr/bin/apropos"];
     
     [command appendFormat:@" %@", EscapePath(apropos, YES)];
-    output = [docController dataByExecutingCommand:command manPath:manPath];
-	[self parseOutput:MOStringFromCommandOutput(output)]; // UTF-8, or Latin-1 if it isn't valid UTF-8
+
+    // Searching takes a second or more: run it in the background, the window showing "Searching…" (Plans 6.4).
+    NSArray<NSSortDescriptor *> *sort = SavedSortDescriptors();
+    __weak AproposDocument *weakSelf = self;
+    [self.searching cancel];
+    self.searching = [MOBackgroundCommand runCommand:command
+                                    extraEnvironment:(manPath != nil) ? @{ @"MANPATH": manPath } : nil
+                                             process:^id(NSData *output) {
+        NSMutableArray *rows = MOAproposRowsFromOutput(MOStringFromCommandOutput(output)); // UTF-8, or Latin-1 if it isn't valid UTF-8
+        [rows sortUsingDescriptors:sort];
+        return rows;
+    } completion:^(NSMutableArray *rows) {
+        [weakSelf searchDidFinish:rows];
+    }];
 }
 
 - (instancetype)initWithString:(NSString *)apropos manPath:(NSString *)manPath title:(NSString *)aTitle
@@ -76,19 +91,63 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
 	self = [super init];
 	if (self)
 	{
+        self.reportsNothingFound = YES;
 		[self _loadWithString:apropos manPath:manPath title:aTitle];
-		
-        if (self.titlesAndDescriptions.count == 0)
-        {
-            NSAlert *nothingFoundAlert = [[NSAlert alloc] init];
-            
-            nothingFoundAlert.messageText = NSLocalizedString(@"Nothing found", @"Title of an unsuccessful apropos search");
-            nothingFoundAlert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"No pages related to '%@' found", @"Body of an unsuccessful apropos search"), apropos];
-            (void)[nothingFoundAlert runModal];
-			return nil;
-		}
 	}
     return self;
+}
+
+- (void)searchDidFinish:(NSMutableArray<NSDictionary<NSString *, NSString *> *> *)rows
+{
+    self.searching = nil;
+    self.titlesAndDescriptions = rows;
+    [self.searchingLabel removeFromSuperview];
+    self.searchingLabel = nil;
+    [self.tableView reloadData];
+
+    if (rows.count > 0 || !self.reportsNothingFound)
+        return;
+
+    // Nothing found: say so on the window, which then closes (Q5: not from inside -init).
+    NSAlert *nothingFoundAlert = [[NSAlert alloc] init];
+    nothingFoundAlert.messageText = NSLocalizedString(@"Nothing found", @"Title of an unsuccessful apropos search");
+    nothingFoundAlert.informativeText = [NSString stringWithFormat:NSLocalizedString(@"No pages related to '%@' found", @"Body of an unsuccessful apropos search"), self.searchString];
+    NSWindow *window = self.tableView.window;
+    if (window != nil)
+    {
+        [nothingFoundAlert beginSheetModalForWindow:window completionHandler:^(NSModalResponse response) {
+            [self close];
+        }];
+    }
+    else
+    {
+        (void)[nothingFoundAlert runModal];
+        [self close];
+    }
+}
+
+/* Stops a search nobody will see (Plans 6.4). */
+- (void)close
+{
+    [self.searching cancel];
+    self.searching = nil;
+    [super close];
+}
+
+/* "Searching…", centered over the table, until the results are in. */
+- (void)showSearchingLabel
+{
+    NSScrollView *scrollView = self.tableView.enclosingScrollView;
+    NSTextField *label = [NSTextField labelWithString:NSLocalizedString(@"Searching…", @"Shown in an Apropos window while the search runs")];
+
+    if (scrollView.superview == nil)
+        return;
+    label.textColor = [NSColor secondaryLabelColor];
+    label.translatesAutoresizingMaskIntoConstraints = NO;
+    [scrollView.superview addSubview:label positioned:NSWindowAbove relativeTo:scrollView];
+    [NSLayoutConstraint activateConstraints:@[ [label.centerXAnchor constraintEqualToAnchor:scrollView.centerXAnchor],
+                                               [label.centerYAnchor constraintEqualToAnchor:scrollView.centerYAnchor] ]];
+    self.searchingLabel = label;
 }
 
 
@@ -134,6 +193,8 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
     [center addObserver:self selector:@selector(tableSettingsDidChange:) name:AproposTableSettingsDidChangeNotification object:nil];
 
     [self applySavedTableSettings];
+    if (self.searching != nil)
+        [self showSearchingLabel];
 }
 
 /* Applies the saved sort and Name width, at load and when another Apropos window changes them. */
@@ -193,12 +254,6 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
 
     [[NSUserDefaults standardUserDefaults] setDouble:column.width forKey:AproposNameWidthKey];
     [[NSNotificationCenter defaultCenter] postNotificationName:AproposTableSettingsDidChangeNotification object:self];
-}
-
-- (void)parseOutput:(NSString *)output
-{
-    self.titlesAndDescriptions = MOAproposRowsFromOutput(output);
-    [self.titlesAndDescriptions sortUsingDescriptors:SavedSortDescriptors()];
 }
 
 - (IBAction)saveCurrentWindowSize:(id)sender
@@ -340,9 +395,12 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
 
     NSString *manPath = [[NSUserDefaults standardUserDefaults] manPath];
 
+    self.reportsNothingFound = NO;
     [self _loadWithString:restoreInfo[MORestoreSearchStringKey] manPath:manPath title:restoreInfo[MORestoreAproposTitleKey]];
     [[self windowControllers] makeObjectsPerformSelector:@selector(synchronizeWindowTitleWithDocumentName)];
     [self.tableView reloadData];
+    if (self.searchingLabel == nil)
+        [self showSearchingLabel];
 }
 
 @end
