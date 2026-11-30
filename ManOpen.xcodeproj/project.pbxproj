@@ -137,6 +137,10 @@
 		BC5E45D7769E0FFB59750BBA /* MOFileContentTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0A6CE00323687961D0195727 /* MOFileContentTests.m */; };
 		9608265938A0453E831E993C /* NSData+Utils.m in Sources */ = {isa = PBXBuildFile; fileRef = D39278FA0821FFA400376676 /* NSData+Utils.m */; };
 		672EF56EA75DF7402BB48A62 /* MOPageConverterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */; };
+		8BFD88D883877BC2C942C22B /* MOMenuIcons.m in Sources */ = {isa = PBXBuildFile; fileRef = C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */; };
+		8B4FEE23E040751099CE27F2 /* MOMenuIcons.m in Sources */ = {isa = PBXBuildFile; fileRef = C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */; };
+		48652225A3DE22FE9ED5D9D5 /* MOMenuIcons.h in Headers */ = {isa = PBXBuildFile; fileRef = ACE41AF3965826197AC2072F /* MOMenuIcons.h */; };
+		5B306095BEEE562FCF3857E3 /* MOMenuIconsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -313,6 +317,9 @@
 		79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFormatterCommandTests.m; sourceTree = "<group>"; };
 		0A6CE00323687961D0195727 /* MOFileContentTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFileContentTests.m; sourceTree = "<group>"; };
 		1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOPageConverterTests.m; sourceTree = "<group>"; };
+		C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOMenuIcons.m; sourceTree = "<group>"; };
+		ACE41AF3965826197AC2072F /* MOMenuIcons.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOMenuIcons.h; sourceTree = "<group>"; };
+		A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOMenuIconsTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -426,6 +433,7 @@
 		D39278F10821FFA400376676 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				C3201B6FA3182EDA25AA89DF /* MOMenuIcons.m */,
 				65DC3E63D6232A51FC13CF17 /* MOFormatterCommand.m */,
 				48F4B2694FCB17737CB5E573 /* MOServiceFiles.m */,
 				0EAD8A41B96D12DDA22B8094 /* MOManPageArguments.m */,
@@ -456,6 +464,7 @@
 		D39278FE0821FFA400376676 /* Headers */ = {
 			isa = PBXGroup;
 			children = (
+				ACE41AF3965826197AC2072F /* MOMenuIcons.h */,
 				99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */,
 				B2BE82681A55E2716FA82D6C /* MOServiceFiles.h */,
 				19507EA724BF457D019510C6 /* MOManPageArguments.h */,
@@ -634,6 +643,7 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				A46DB17DAA218831BB06BC7C /* MOMenuIconsTests.m */,
 				1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */,
 				0A6CE00323687961D0195727 /* MOFileContentTests.m */,
 				79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */,
@@ -667,6 +677,7 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				48652225A3DE22FE9ED5D9D5 /* MOMenuIcons.h in Headers */,
 				767AD373C663FEDBE4536F63 /* MOFormatterCommand.h in Headers */,
 				D68047F333E2E3F13B920B30 /* MOServiceFiles.h in Headers */,
 				7041134EF81785834DC39711 /* MOManPageArguments.h in Headers */,
@@ -879,6 +890,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8BFD88D883877BC2C942C22B /* MOMenuIcons.m in Sources */,
 				383812917AA9DFADCAD3A59A /* MOFormatterCommand.m in Sources */,
 				9C235CF075EA38AA9FF8EED2 /* MOServiceFiles.m in Sources */,
 				1229BB8A35A334C752F9B272 /* MOManPageArguments.m in Sources */,
@@ -935,6 +947,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5B306095BEEE562FCF3857E3 /* MOMenuIconsTests.m in Sources */,
+				8B4FEE23E040751099CE27F2 /* MOMenuIcons.m in Sources */,
 				672EF56EA75DF7402BB48A62 /* MOPageConverterTests.m in Sources */,
 				9608265938A0453E831E993C /* NSData+Utils.m in Sources */,
 				BC5E45D7769E0FFB59750BBA /* MOFileContentTests.m in Sources */,

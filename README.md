@@ -104,6 +104,7 @@ Version 3.1:
 - Characters above U+FFFF, such as emoji and mathematical letters, now show correctly in man pages instead of as invisible characters.
 - Apropos and List Pages windows now show characters such as "™" and curly quotes correctly instead of garbled.
 - Man pages with characters outside ASCII, such as Japanese text or emoji, now show those characters instead of "<?>" when ManOpen was opened from Finder or the Dock.
+- On macOS 26 and later, Edit ▸ Copy URL shows a link icon, like Copy and Paste beside it.
 - Copy URL now copies `x-man-page://3/printf` for `printf(3)`, the form Terminal opens, instead of `x-man-page://3/printf(3)`.
 - A page containing an extremely long word followed by a section number, such as "(1)", no longer makes formatting fail.
 - Added unit tests. See "Building" above.

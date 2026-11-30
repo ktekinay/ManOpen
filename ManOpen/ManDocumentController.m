@@ -12,6 +12,7 @@
 #import "MOManPageArguments.h"
 #import "MOManPath.h"
 #import "MOServiceFiles.h"
+#import "MOMenuIcons.h"
 #import "MOSectionListing.h"
 #import "PrefPanelController.h"
 
@@ -205,6 +206,7 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification
 {
     [NSApp setServicesProvider:self];
+    MOAddMenuIcons([NSApp mainMenu]);
 
     /* Remember window positions, in case they're non-modal */
     [openTextPanel setFrameUsingName:@"OpenTitlePanel"];
