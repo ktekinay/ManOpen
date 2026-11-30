@@ -16,6 +16,9 @@
 
     #include <string.h>
     
+    /* The longest text that's turned into a link to another page. */
+    #define MAX_LINK_LENGTH 512
+
     #define BOLDFLAG    1
     #define ULINEFLAG    2
 
@@ -154,7 +157,7 @@
     static void emitUnicode(unsigned charNum)
     {
         char entityBuf[20];
-        sprintf(entityBuf, "&#x%x;", charNum);
+        snprintf(entityBuf, sizeof(entityBuf), "&#x%x;", charNum);
         emitRaw(entityBuf);
     }
 
@@ -213,13 +216,19 @@ SGRSTART     \x1B\[
             {
                  emitString(yytext);
             }
+            else if (yyleng >= MAX_LINK_LENGTH)
+            {
+                /* A reference is short; anything longer isn't one, and stays plain text (finding S5). */
+                emitString(yytext);
+            }
             else
             {
                 int i;
-                char href[yyleng+1];
+                char href[MAX_LINK_LENGTH];
 
                 /* Change newlines to spaces in the href portion */
-                strcpy(href, yytext);
+                memcpy(href, yytext, yyleng);
+                href[yyleng] = '\0';
                 for(i=0; i<yyleng; i++)
                     if (href[i] == '\n') href[i] = ' ';
  

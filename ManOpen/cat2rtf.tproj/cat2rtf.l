@@ -20,6 +20,9 @@
     #define RTF_HYPERLINKS
     #endif
 
+    /* The longest text that's turned into a link to another page. */
+    #define MAX_LINK_LENGTH 512
+
     #define BOLDFLAG    1
     #define ULINEFLAG    2
 
@@ -182,7 +185,7 @@
     {
         short rtfVal = charNum;
         char rtfBuf[20];
-        sprintf(rtfBuf, "{\\uc1\\u%hd?}", rtfVal);
+        snprintf(rtfBuf, sizeof(rtfBuf), "{\\uc1\\u%hd?}", rtfVal);
         emitString(rtfBuf);
     }
 
@@ -236,12 +239,18 @@ SGRSTART     \x1B\[
      */
 [_a-zA-Z][-a-zA-Z0-9._]*(-[ \t\n]+[-a-zA-Z0-9._]+)?[ \t\n]*"("[1-9n][a-zA-Z]?")"  {
 
-            if (addLinks)
+            /* A reference is short; anything longer isn't one, and stays plain text (finding S5). */
+            if (addLinks && yyleng >= MAX_LINK_LENGTH)
             {
-                char namebuf[yyleng+1];
+                emitChars(yytext, yyleng);
+            }
+            else if (addLinks)
+            {
+                char namebuf[MAX_LINK_LENGTH];
                 int i;
 
-                strcpy(namebuf, yytext);
+                memcpy(namebuf, yytext, yyleng);
+                namebuf[yyleng] = '\0';
                 for (i=0; i<yyleng; i++)
                     if (namebuf[i] == '\n') namebuf[i] = ' ';
 
@@ -258,7 +267,7 @@ SGRSTART     \x1B\[
 
 	            emitChars(yytext, yyleng);
 
-                sprintf(numbuf, "%d", linkNum+=3);  //for some reason, Edit.app increments by 3
+                snprintf(numbuf, sizeof(numbuf), "%d", linkNum+=3);  //for some reason, Edit.app increments by 3
                 emitString("{{\\NeXTHelpLink");
                 emitString(numbuf);
                 emitString(" \\markername ");

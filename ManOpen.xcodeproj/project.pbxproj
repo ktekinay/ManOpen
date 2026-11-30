@@ -136,6 +136,7 @@
 		8BD3854502A2B6B7AEC363C6 /* MOFormatterCommandTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */; };
 		BC5E45D7769E0FFB59750BBA /* MOFileContentTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0A6CE00323687961D0195727 /* MOFileContentTests.m */; };
 		9608265938A0453E831E993C /* NSData+Utils.m in Sources */ = {isa = PBXBuildFile; fileRef = D39278FA0821FFA400376676 /* NSData+Utils.m */; };
+		672EF56EA75DF7402BB48A62 /* MOPageConverterTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -311,6 +312,7 @@
 		99273C58C1FE29A410DD26EB /* MOFormatterCommand.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOFormatterCommand.h; sourceTree = "<group>"; };
 		79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFormatterCommandTests.m; sourceTree = "<group>"; };
 		0A6CE00323687961D0195727 /* MOFileContentTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOFileContentTests.m; sourceTree = "<group>"; };
+		1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOPageConverterTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -632,6 +634,7 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				1F75AE6FCEF39A354FB3F537 /* MOPageConverterTests.m */,
 				0A6CE00323687961D0195727 /* MOFileContentTests.m */,
 				79AE8CC15C9FD0C4E750BF26 /* MOFormatterCommandTests.m */,
 				C5D4EA12EEB4442E994D5A3C /* MOServiceFilesTests.m */,
@@ -932,6 +935,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				672EF56EA75DF7402BB48A62 /* MOPageConverterTests.m in Sources */,
 				9608265938A0453E831E993C /* NSData+Utils.m in Sources */,
 				BC5E45D7769E0FFB59750BBA /* MOFileContentTests.m in Sources */,
 				8BD3854502A2B6B7AEC363C6 /* MOFormatterCommandTests.m in Sources */,
