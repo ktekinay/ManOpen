@@ -35,14 +35,7 @@
     [self setFileType:@"man"];
     [self setShortTitle:title];
     
-    if (section && [section length] > 0)
-    {
-        self.xManPageURL = [[NSURL alloc] initWithString:[NSString stringWithFormat:@"x-man-page://%@/%@", section, title]];
-    }
-    else
-    {
-        self.xManPageURL = [[NSURL alloc] initWithString:[NSString stringWithFormat:@"x-man-page://%@", title]];
-    }
+    self.xManPageURL = MOManPageURL(name, section); // from the name: the title has the section in it too (B1)
     
     self.restoreData = [[NSMutableDictionary alloc] initWithObjectsAndKeys:
                    name,    MORestoreNameKey,

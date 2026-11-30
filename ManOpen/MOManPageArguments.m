@@ -61,3 +61,12 @@ NSString *MOManPageArguments(NSString *name, NSString *section)
         return [NSString stringWithFormat:@" %@ %@", MOShellQuoted(section.lowercaseString), MOShellQuoted(name)];
     return [NSString stringWithFormat:@" %@", MOShellQuoted(name)];
 }
+
+NSURL *MOManPageURL(NSString *name, NSString *section)
+{
+    if (name.length == 0)
+        return nil;
+    NSString *string = (section.length > 0) ? [NSString stringWithFormat:@"x-man-page://%@/%@", section, name]
+                                            : [@"x-man-page://" stringByAppendingString:name];
+    return [NSURL URLWithString:string];
+}

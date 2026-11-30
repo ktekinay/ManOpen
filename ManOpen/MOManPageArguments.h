@@ -36,4 +36,11 @@ NSString *MOShellQuoted(NSString *string);
  */
 NSString * _Nullable MOManPageArguments(NSString * _Nullable name, NSString * _Nullable section);
 
+/*
+ * The x-man-page URL for a page, in the form Terminal opens: "x-man-page://3/printf",
+ * or "x-man-page://ls" with no section. Built from the page's name, not the window
+ * title (finding B1). nil if the name can't be written as a URL ("[" without a section).
+ */
+NSURL * _Nullable MOManPageURL(NSString *name, NSString * _Nullable section);
+
 NS_ASSUME_NONNULL_END
