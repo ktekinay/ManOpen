@@ -103,17 +103,51 @@ static BOOL HasPrefixAt(const unsigned char *bytes, NSUInteger length, NSUIntege
             [self hasPrefixBytes:"\037\213" length:2]);     // gzip(1) header
 }
 
-/* Very rough check -- see if more than a third of the first 100 bytes have the high bit set */
+/*
+ * YES if `bytes` is valid UTF-8. A sequence cut off by the end is accepted,
+ * since a file's header is read with a fixed length.
+ */
+static BOOL IsUTF8(const unsigned char *bytes, NSUInteger length)
+{
+    NSUInteger i = 0;
+    while (i < length)
+    {
+        unsigned char c = bytes[i];
+        NSUInteger extra;
+        if (c < 0x80)                   extra = 0;
+        else if (c >= 0xC2 && c <= 0xDF) extra = 1;
+        else if (c >= 0xE0 && c <= 0xEF) extra = 2;
+        else if (c >= 0xF0 && c <= 0xF4) extra = 3;
+        else return NO; // a continuation byte where a character should start, or a byte UTF-8 never uses
+        for (NSUInteger k = 1; k <= extra; k++)
+        {
+            if (i + k >= length)
+                return YES; // cut off by the end
+            if ((bytes[i + k] & 0xC0) != 0x80)
+                return NO;
+        }
+        i += extra + 1;
+    }
+    return YES;
+}
+
+/*
+ * Very rough check: binary if a third or more of the first 100 bytes are NUL
+ * or, unless the bytes are valid UTF-8, outside ASCII. UTF-8 text in any
+ * script is text (finding B2); other encodings, such as Latin-1, are judged as
+ * before.
+ */
 - (BOOL)isBinaryData
 {
     NSUInteger checklen = MIN((NSUInteger)100, [self length]);
     NSUInteger i;
     NSUInteger badByteCount = 0;
-    unsigned const char *bytes = [self bytes];
+    const unsigned char *bytes = [self bytes];
 
-    if (checklen == 0) return NO;
-    for (i=0; i<checklen; i++, bytes++)
-        if (*bytes == '\0' || !isascii((int)*bytes)) badByteCount++;
+    if (checklen == 0 || bytes == NULL) return NO;
+    BOOL utf8 = IsUTF8(bytes, checklen);
+    for (i=0; i<checklen; i++)
+        if (bytes[i] == '\0' || (!utf8 && !isascii(bytes[i]))) badByteCount++;
 
     return (badByteCount > 0) && (checklen / badByteCount) <= 2;
 }
