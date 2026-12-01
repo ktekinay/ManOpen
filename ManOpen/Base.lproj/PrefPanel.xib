@@ -426,6 +426,16 @@
                                                 <binding destination="259" name="value" keyPath="values.NroffCommand" id="306"/>
                                             </connections>
                                         </textField>
+                                        <button verticalHuggingPriority="750" imageHugsTitle="YES" translatesAutoresizingMaskIntoConstraints="NO" id="MOr-dF-fBt">
+                                            <rect key="frame" x="105" y="13" width="180" height="32"/>
+                                            <buttonCell key="cell" type="push" title="Restore Default Formatter" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="MOr-dF-fCl">
+                                                <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                                                <font key="font" metaFont="system"/>
+                                            </buttonCell>
+                                            <connections>
+                                                <action selector="restoreDefaultFormatter:" target="-2" id="MOr-dF-fAc"/>
+                                            </connections>
+                                        </button>
                                     </subviews>
                                     <constraints>
                                         <constraint firstItem="234" firstAttribute="centerX" secondItem="35" secondAttribute="centerX" id="0wz-Js-NE4"/>
@@ -440,7 +450,9 @@
                                         <constraint firstItem="234" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="284" secondAttribute="trailing" id="QPS-8a-yd0"/>
                                         <constraint firstItem="329" firstAttribute="leading" secondItem="328" secondAttribute="trailing" constant="-1" id="UdN-cR-n7V"/>
                                         <constraint firstItem="234" firstAttribute="leading" secondItem="284" secondAttribute="leading" id="eSc-FN-jUU"/>
-                                        <constraint firstAttribute="bottom" secondItem="35" secondAttribute="bottom" constant="26" id="icU-lu-KDa"/>
+                                        <constraint firstItem="MOr-dF-fBt" firstAttribute="top" secondItem="35" secondAttribute="bottom" constant="8" symbolic="YES" id="MOr-dF-fK1"/>
+                                        <constraint firstItem="MOr-dF-fBt" firstAttribute="trailing" secondItem="35" secondAttribute="trailing" id="MOr-dF-fK2"/>
+                                        <constraint firstAttribute="bottom" secondItem="MOr-dF-fBt" secondAttribute="bottom" constant="20" symbolic="YES" id="MOr-dF-fK3"/>
                                         <constraint firstItem="284" firstAttribute="top" secondItem="233" secondAttribute="top" constant="14" id="imY-69-pFV"/>
                                         <constraint firstItem="328" firstAttribute="leading" secondItem="cNl-RH-2w0" secondAttribute="leading" id="k6d-n0-GbK"/>
                                         <constraint firstAttribute="trailing" secondItem="cNl-RH-2w0" secondAttribute="trailing" constant="17" id="n5v-oX-cTw"/>

@@ -19,6 +19,11 @@ void MOMigrateFormatterCommand(NSUserDefaults *defaults)
         [defaults removeObjectForKey:MOFormatterCommandKey];
 }
 
+void MORestoreDefaultFormatter(NSUserDefaults *defaults)
+{
+    [defaults removeObjectForKey:MOFormatterCommandKey];
+}
+
 MOPipeline *MOFormatterPipelineForFile(NSString *format, NSString *path, BOOL isGzip)
 {
     NSArray<NSString *> *decompress = @[ @"/usr/bin/gzip", @"-dc", path ];

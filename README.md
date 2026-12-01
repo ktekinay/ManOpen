@@ -112,6 +112,7 @@ Version 3.1:
 - A page containing an extremely long word followed by a section number, such as "(1)", no longer makes formatting fail.
 - When a man page or man page file can't be shown, the window now says why under "No manual entry.", for example when the formatter set in Preferences isn't installed. The messages also go to the system log, which you can read in Console.
 - An Apropos search for text starting with "-" now searches for that text.
+- A new **Restore Default Formatter** button in Preferences ▸ Advanced goes back to the default formatter for man page files, `/usr/bin/mandoc '%@'`.
 - ManOpen now runs `man`, `mandoc`, `apropos` and its other tools directly instead of through the shell. A formatter command you set in Preferences still runs in the shell, so pipes and other shell syntax keep working.
 - Added unit tests. See "Building" above.
 

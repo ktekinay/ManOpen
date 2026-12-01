@@ -24,6 +24,7 @@
 - (IBAction)openFontPanel:(id)sender;
 - (IBAction)restoreDefaultColors:(id)sender;
 - (IBAction)restoreDefaultFont:(id)sender;
+- (IBAction)restoreDefaultFormatter:(id)sender;
 
 @end
 

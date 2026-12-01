@@ -159,6 +159,13 @@
     [self setFontFieldToFont:[defaults manFont]]; // open pages follow through 1a.9
 }
 
+/* Removes the stored formatter command, so the default (mandoc) applies again. Open man page files follow through 1a.9. */
+- (IBAction)restoreDefaultFormatter:(id)sender
+{
+    [self.window makeFirstResponder:nil]; // finish any editing in the field first, so it doesn't write its text back afterwards
+    MORestoreDefaultFormatter([NSUserDefaults standardUserDefaults]);
+}
+
 /* The Font panel runs modally, with OK and Cancel (Plans 1a.10). Open pages preview the font live (1a.9). */
 - (IBAction)openFontPanel:(id)sender
 {

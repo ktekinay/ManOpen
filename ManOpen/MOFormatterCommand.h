@@ -30,6 +30,9 @@ extern NSString * const MODefaultFormatterCommand; // "/usr/bin/mandoc '%@'"
  */
 void MOMigrateFormatterCommand(NSUserDefaults *defaults);
 
+/* "Restore Default Formatter": removes the stored command, so MODefaultFormatterCommand applies again. */
+void MORestoreDefaultFormatter(NSUserDefaults *defaults);
+
 /*
  * The pipeline that formats `path` with `format`, in which "%@" (or "'%@'",
  * or "\"%@\"") stands for the file (Plans 6.1, S3). The default runs mandoc
