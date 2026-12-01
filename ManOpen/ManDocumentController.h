@@ -5,7 +5,6 @@
 @class NSPanel, NSTextField, NSPopUpButton, NSFont;
 @class NSData, NSMutableString;
 
-extern NSString *EscapePath(NSString *path, BOOL addSurroundingQuotes);
 
 @interface ManDocumentController : NSDocumentController
 {
@@ -40,7 +39,6 @@ extern NSString *EscapePath(NSString *path, BOOL addSurroundingQuotes);
 - (IBAction)orderFrontPreferencesPanel:(id)sender;
 
 // Helper methods for document classes
-- (NSMutableString *)manCommandWithManPath:(NSString *)manPath;
 /* The open page or Apropos window with this title (a page opened by name), or nil. */
 - (id)documentForTitle:(NSString *)title;
 

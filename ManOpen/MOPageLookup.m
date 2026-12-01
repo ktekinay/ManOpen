@@ -33,16 +33,17 @@ NSString *MOManPageTitle(NSString *name, NSString *section)
 
 NSString *MOManFileForName(NSString *name, NSString *section, NSString *manPath, MOCommandRunner run)
 {
-    NSString *arguments = MOManPageArguments(name, section); // single arguments, and only a possible page (Plans 6.0)
+    NSArray<NSString *> *arguments = MOManPageArguments(name, section); // only a possible page (Plans 6.0)
     if (arguments == nil)
         return nil;
 
-    NSMutableString *command = [NSMutableString stringWithString:@"/usr/bin/man"];
+    NSMutableArray<NSString *> *command = [NSMutableArray arrayWithObject:@"/usr/bin/man"];
     if (manPath.length > 0)
-        [command appendFormat:@" -M %@", MOShellQuoted(manPath)];
-    [command appendFormat:@" -w%@", arguments];
+        [command addObjectsFromArray:@[ @"-M", manPath ]];
+    [command addObject:@"-w"];
+    [command addObjectsFromArray:arguments];
 
-    NSData *output = run(command, nil);
+    NSData *output = run([MOPipeline pipelineWithStages:@[ command ]]);
     const char *bytes = output.bytes;
     const char *newline = memchr(bytes, '\n', output.length);
     NSUInteger length = (newline != NULL) ? (NSUInteger)(newline - bytes) : output.length;
@@ -75,7 +76,8 @@ MOFoundPage *MOLookUpManPage(NSString *name, NSString *section, NSString *manPat
 
     // Then any installed spelling, in the directories man searches.
     NSDictionary *environment = (manPath.length > 0) ? @{ @"MANPATH": manPath } : nil;
-    NSString *directories = [[NSString alloc] initWithData:run(@"/usr/bin/manpath", environment) encoding:NSUTF8StringEncoding];
+    MOPipeline *manpath = [MOPipeline pipelineWithStages:@[ @[ @"/usr/bin/manpath" ] ] inDirectory:nil extraEnvironment:environment];
+    NSString *directories = [[NSString alloc] initWithData:run(manpath) encoding:NSUTF8StringEncoding];
     directories = [directories stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
     if (directories.length == 0)
         directories = manPath ?: @"";
@@ -92,7 +94,7 @@ static BOOL IsPageDirectory(NSString *directory, BOOL *preformatted)
     return [last hasPrefix:@"man"] || *preformatted;
 }
 
-NSString *MOManPageDisplayCommand(NSString *file)
+MOPipeline *MOManPageDisplayPipeline(NSString *file)
 {
     // man1/ls.1, or one level deeper (man1/arm64/ls.1); the root is the directory above.
     NSString *directory = file.stringByDeletingLastPathComponent;
@@ -107,11 +109,12 @@ NSString *MOManPageDisplayCommand(NSString *file)
 
     NSString *extension = file.pathExtension;
     BOOL bzip = [extension isEqualToString:@"bz"] || [extension isEqualToString:@"bz2"];
-    NSString *show = [NSString stringWithFormat:@"%@ %@", bzip ? @"/usr/bin/bzcat" : @"/usr/bin/zcat -f", MOShellQuoted(file)];
+    NSArray<NSString *> *show = bzip ? @[ @"/usr/bin/bzcat", file ] : @[ @"/usr/bin/zcat", @"-f", file ];
 
     if (preformatted)
-        return show;
-    return [NSString stringWithFormat:@"cd %@ && %@ | /usr/bin/mandoc", MOShellQuoted(root.length > 0 ? root : @"/"), show];
+        return [MOPipeline pipelineWithStages:@[ show ]];
+    return [MOPipeline pipelineWithStages:@[ show, @[ @"/usr/bin/mandoc" ] ]
+                              inDirectory:(root.length > 0 ? root : @"/") extraEnvironment:nil];
 }
 
 void MOOpenManPageNamed(NSString *name, NSString *section, NSString *manPath,
@@ -127,8 +130,8 @@ void MOOpenManPageNamed(NSString *name, NSString *section, NSString *manPath,
     }
 
     [MOBackgroundCommand runWork:^id(MOBackgroundCommand *run) {
-        return MOLookUpManPage(name, section, manPath, ^NSData *(NSString *command, NSDictionary *extraEnvironment) {
-            return [run outputOfCommand:command extraEnvironment:extraEnvironment];
+        return MOLookUpManPage(name, section, manPath, ^NSData *(MOPipeline *pipeline) {
+            return [run outputOfPipeline:pipeline];
         });
     } completion:^(MOFoundPage *found) {
         id open = openWindowTitled(MOManPageTitle(found.name, section));

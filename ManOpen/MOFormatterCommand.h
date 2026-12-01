@@ -9,6 +9,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "MOPipeline.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -30,11 +31,15 @@ extern NSString * const MODefaultFormatterCommand; // "/usr/bin/mandoc '%@'"
 void MOMigrateFormatterCommand(NSUserDefaults *defaults);
 
 /*
- * The shell command that formats `path` with `format`, in which "%@" (or
- * "'%@'") stands for the file. The path is quoted, so any file name works.
- * A gzipped file is decompressed first and the formatter reads it from its
+ * The pipeline that formats `path` with `format`, in which "%@" (or "'%@'",
+ * or "\"%@\"") stands for the file (Plans 6.1, S3). The default runs mandoc
+ * directly. Any other format is the user's own command line, so it runs with
+ * /bin/sh, which keeps pipes and other shell syntax working; the file is
+ * handed to the shell as an argument of its own ("$1") and never becomes part
+ * of the command's text, so any file name works and nothing in it runs. A
+ * gzipped file is decompressed first and the formatter reads it from its
  * input. A format without "%@" is used as it is.
  */
-NSString *MOFormatterCommandForFile(NSString *format, NSString *path, BOOL isGzip);
+MOPipeline *MOFormatterPipelineForFile(NSString *format, NSString *path, BOOL isGzip);
 
 NS_ASSUME_NONNULL_END

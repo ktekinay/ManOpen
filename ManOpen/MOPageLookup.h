@@ -10,11 +10,12 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "MOPipeline.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-/* Runs a shell command (in ManOpen's command environment plus `extraEnvironment`) and returns its output. */
-typedef NSData * _Nonnull (^MOCommandRunner)(NSString *command, NSDictionary<NSString *, NSString *> * _Nullable extraEnvironment);
+/* Runs a pipeline (MORunPipeline) and returns its output. */
+typedef NSData * _Nonnull (^MOCommandRunner)(MOPipeline *pipeline);
 
 /* What a lookup found: the page's name as installed, and its file (nil if there's none). */
 @interface MOFoundPage : NSObject
@@ -44,12 +45,12 @@ MOFoundPage *MOLookUpManPage(NSString *name, NSString * _Nullable section,
                              NSString * _Nullable manPath, MOCommandRunner run);
 
 /*
- * The shell command that writes `file` (one `man -w` found) as man(1) shows it:
+ * The pipeline that writes `file` (one `man -w` found) as man(1) shows it:
  * from the directory above its man* directory (where its .so requests point),
  * decompressed as man does, through mandoc. A preformatted page (in a cat*
  * directory) is only decompressed.
  */
-NSString *MOManPageDisplayCommand(NSString *file);
+MOPipeline *MOManPageDisplayPipeline(NSString *file);
 
 /*
  * Opens a page asked for by name, from ManOpen or from outside it: a Service,

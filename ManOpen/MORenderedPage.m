@@ -15,11 +15,18 @@
 @property(nonatomic, readwrite) NSArray<NSValue *> *sectionRanges;
 @property(nonatomic, readwrite, nullable) NSData *htmlData;
 @property(nonatomic, readwrite, nullable) NSFont *styledFont;
+/* Shown after "No manual entry." if there's no page. */
+@property(nonatomic, copy, nullable) NSString *errors;
 @end
 
 @implementation MORenderedPage
 
 + (instancetype)pageFromOutput:(NSData *)output
+{
+    return [self pageFromOutput:output errors:nil];
+}
+
++ (instancetype)pageFromOutput:(NSData *)output errors:(NSString *)errors
 {
     MORenderedPage *page = [[self alloc] init];
     NSTextStorage *text = nil;
@@ -29,6 +36,7 @@
     else if (output.length > 0)
         page.htmlData = output;
 
+    page.errors = errors;
     [page finishWithText:text];
     return page;
 }
@@ -72,7 +80,11 @@
     if (text == nil)
         text = [[NSTextStorage alloc] init];
     if (self.htmlData == nil && [text.string rangeOfCharacterFromSet:[NSCharacterSet letterCharacterSet]].length == 0)
-        [text.mutableString setString:@"\nNo manual entry."];
+    {
+        NSString *errors = [self.errors stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        [text.mutableString setString:(errors.length > 0) ? [@"\nNo manual entry.\n\n" stringByAppendingString:errors]
+                                                          : @"\nNo manual entry."];
+    }
     self.text = text;
     [self findSections];
 }

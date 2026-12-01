@@ -82,7 +82,7 @@
     NSString *name = self.restoreData[MORestoreNameKey];
     NSString *section = self.restoreData[MORestoreSectionKey];
     NSString *manPath = self.manPath;
-    NSString *filter = [self filterCommand];
+    NSArray<NSString *> *filter = [self filterStage];
     NSFont *font = [[NSUserDefaults standardUserDefaults] manFont];
     __weak ManDocument *weakSelf = self;
 
@@ -97,14 +97,13 @@
 
     [self loadWithWork:^MOLoadedPage *(MOBackgroundCommand *run) {
         MOLoadedPage *loaded = [[MOLoadedPage alloc] init];
-        loaded.found = foundAlready ?: MOLookUpManPage(name, section, manPath, ^NSData *(NSString *command, NSDictionary *extraEnvironment) {
-            return [run outputOfCommand:command extraEnvironment:extraEnvironment];
+        loaded.found = foundAlready ?: MOLookUpManPage(name, section, manPath, ^NSData *(MOPipeline *pipeline) {
+            return [run outputOfPipeline:pipeline];
         });
-        NSData *output = nil;
+        MOCommandResult *result = nil;
         if (loaded.found.file != nil)
-            output = [run outputOfCommand:[NSString stringWithFormat:@"%@ | %@", MOManPageDisplayCommand(loaded.found.file), filter]
-                         extraEnvironment:nil];
-        loaded.page = [MORenderedPage pageFromOutput:output];
+            result = [run resultOfPipeline:[MOManPageDisplayPipeline(loaded.found.file) pipelineByAppendingStages:@[ filter ]]];
+        loaded.page = [MORenderedPage pageFromOutput:result.output errors:result.errors];
         [loaded.page applyFont:font textColor:MOManPageTextColor()];
         return loaded;
     } then:^(MOLoadedPage *loaded) {
@@ -216,36 +215,37 @@
 	}
 }
 
-- (NSString *)filterCommand
+/* The filter every page goes through last. */
+- (NSArray<NSString *> *)filterStage
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     /* HTML parser in tiger got slow... RTF is faster, and is usable now that it supports hyperlinks */
     //    NSString *tool = @"cat2html";
     NSString *tool = @"cat2rtf";
-    NSString *command = [[NSBundle mainBundle] pathForResource:tool ofType:nil];
+    NSMutableArray<NSString *> *stage = [NSMutableArray arrayWithObject:[[NSBundle mainBundle] pathForResource:tool ofType:nil]];
 
-    command = EscapePath(command, YES);
-    command = [command stringByAppendingString:@" -lH"]; // generate links, mark headers
+    [stage addObject:@"-lH"]; // generate links, mark headers
     if ([defaults boolForKey:@"UseItalics"])
-        command = [command stringByAppendingString:@" -i"];
+        [stage addObject:@"-i"];
     if (![defaults boolForKey:@"UseBold"])
-        command = [command stringByAppendingString:@" -g"];
+        [stage addObject:@"-g"];
 
-    return command;
+    return stage;
 }
 
 /*
  * Generates the page in the background (Plans 6.4): the window shows at once,
  * with "Loading…" until the page is ready. A load still running is replaced.
  */
-- (void)loadCommand:(NSString *)command
+- (void)loadPipeline:(MOPipeline *)pipeline
 {
-    NSString *fullCommand = [NSString stringWithFormat:@"%@ | %@", command, [self filterCommand]];
+    MOPipeline *filtered = [pipeline pipelineByAppendingStages:@[ [self filterStage] ]];
     NSFont *font = [[NSUserDefaults standardUserDefaults] manFont];
 
     [self loadWithWork:^MOLoadedPage *(MOBackgroundCommand *run) {
         MOLoadedPage *loaded = [[MOLoadedPage alloc] init];
-        loaded.page = [MORenderedPage pageFromOutput:[run outputOfCommand:fullCommand extraEnvironment:nil]];
+        MOCommandResult *result = [run resultOfPipeline:filtered];
+        loaded.page = [MORenderedPage pageFromOutput:result.output errors:result.errors];
         [loaded.page applyFont:font textColor:MOManPageTextColor()];
         return loaded;
     } then:nil];
@@ -282,13 +282,13 @@
 {
     NSString *format = [[NSUserDefaults standardUserDefaults] stringForKey:MOFormatterCommandKey] ?: MODefaultFormatterCommand;
 
-    [self loadCommand:MOFormatterCommandForFile(format, filename, isGzip)];
+    [self loadPipeline:MOFormatterPipelineForFile(format, filename, isGzip)];
 }
 
 - (void)loadCatFile:(NSString *)filename isGzip:(BOOL)isGzip
 {
-    NSString *binary = isGzip? @"/usr/bin/gzip -dc" : @"/bin/cat";
-    [self loadCommand:[NSString stringWithFormat:@"%@ '%@'", binary, EscapePath(filename, NO)]];
+    NSArray<NSString *> *show = isGzip ? @[ @"/usr/bin/gzip", @"-dc", filename ] : @[ @"/bin/cat", filename ];
+    [self loadPipeline:[MOPipeline pipelineWithStages:@[ show ]]];
 }
 
 - (BOOL)readFromURL:(NSURL *)url ofType:(NSString *)type error:(NSError **)error

@@ -6,7 +6,6 @@
 //
 
 #import "MOFormatterCommand.h"
-#import "MOManPageArguments.h"
 
 NSString * const MOFormatterCommandKey = @"NroffCommand";
 NSString * const MODefaultFormatterCommand = @"/usr/bin/mandoc '%@'";
@@ -20,19 +19,31 @@ void MOMigrateFormatterCommand(NSUserDefaults *defaults)
         [defaults removeObjectForKey:MOFormatterCommandKey];
 }
 
-NSString *MOFormatterCommandForFile(NSString *format, NSString *path, BOOL isGzip)
+MOPipeline *MOFormatterPipelineForFile(NSString *format, NSString *path, BOOL isGzip)
 {
-    NSString *quotedPath = MOShellQuoted(path);
-    NSRange placeholder = [format rangeOfString:@"'%@'"];
+    NSArray<NSString *> *decompress = @[ @"/usr/bin/gzip", @"-dc", path ];
+    NSString *trimmed = [format stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+
+    if ([trimmed isEqualToString:MODefaultFormatterCommand])
+    {
+        if (isGzip)
+            return [MOPipeline pipelineWithStages:@[ decompress, @[ @"/usr/bin/mandoc" ] ]];
+        return [MOPipeline pipelineWithStages:@[ @[ @"/usr/bin/mandoc", path ] ]];
+    }
+
+    NSRange placeholder = NSMakeRange(NSNotFound, 0);
+    for (NSString *form in @[ @"'%@'", @"\"%@\"", @"%@" ])
+        if ((placeholder = [format rangeOfString:form]).location != NSNotFound)
+            break;
     if (placeholder.location == NSNotFound)
-        placeholder = [format rangeOfString:@"%@"];
-    if (placeholder.location == NSNotFound)
-        return format;
+        return [MOPipeline pipelineWithStages:@[ @[ @"/bin/sh", @"-c", format ] ]];
 
     if (isGzip)
     {
         NSString *formatter = [format stringByReplacingCharactersInRange:placeholder withString:@""];
-        return [NSString stringWithFormat:@"/usr/bin/gzip -dc %@ | %@", quotedPath, formatter];
+        return [MOPipeline pipelineWithStages:@[ decompress, @[ @"/bin/sh", @"-c", formatter ] ]];
     }
-    return [format stringByReplacingCharactersInRange:placeholder withString:quotedPath];
+    // $0 is the shell's name; the file is $1.
+    NSString *script = [format stringByReplacingCharactersInRange:placeholder withString:@"\"$1\""];
+    return [MOPipeline pipelineWithStages:@[ @[ @"/bin/sh", @"-c", script, @"sh", path ] ]];
 }

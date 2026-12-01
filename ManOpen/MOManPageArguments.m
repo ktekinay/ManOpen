@@ -46,20 +46,13 @@ BOOL MOIsValidManSection(NSString *section)
     return OnlyCharactersFrom(section, allowed);
 }
 
-NSString *MOShellQuoted(NSString *string)
-{
-    // Inside single quotes the shell treats every character literally except
-    // the closing quote, so each ' becomes '\'' (close, escaped quote, reopen).
-    return [NSString stringWithFormat:@"'%@'", [string stringByReplacingOccurrencesOfString:@"'" withString:@"'\\''"]];
-}
-
-NSString *MOManPageArguments(NSString *name, NSString *section)
+NSArray<NSString *> *MOManPageArguments(NSString *name, NSString *section)
 {
     if (!MOIsValidManPageName(name) || !MOIsValidManSection(section))
         return nil;
     if (section.length > 0)
-        return [NSString stringWithFormat:@" %@ %@", MOShellQuoted(section.lowercaseString), MOShellQuoted(name)];
-    return [NSString stringWithFormat:@" %@", MOShellQuoted(name)];
+        return @[ section.lowercaseString, name ];
+    return @[ name ];
 }
 
 NSURL *MOManPageURL(NSString *name, NSString *section)

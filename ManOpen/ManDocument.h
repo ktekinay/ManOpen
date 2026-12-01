@@ -2,7 +2,7 @@
 #import <Cocoa/Cocoa.h>
 #import "MOPreferenceUpdates.h"
 
-@class MOFoundPage;
+@class MOFoundPage, MOPipeline;
 
 @interface ManDocument : NSDocument
 
@@ -15,8 +15,8 @@
 @property(nonatomic,retain) NSMutableArray<NSValue *> *sectionRanges;
 @property(nonatomic,retain) NSMutableDictionary<NSString *, NSString *> *restoreData;
 
-/* Generates the page from `command` (before the cat2rtf filter) in the background (Plans 6.4). */
-- (void)loadCommand:(NSString *)command;
+/* Generates the page from `pipeline` (before the cat2rtf filter) in the background (Plans 6.4). */
+- (void)loadPipeline:(MOPipeline *)pipeline;
 
 /* Shows the generated page, once it's ready and the window is loaded. Harmless otherwise. */
 - (void)showData;

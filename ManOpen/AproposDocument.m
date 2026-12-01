@@ -48,9 +48,6 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
 
 - (void)_loadWithString:(NSString *)apropos manPath:(NSString *)manPath title:(NSString *)aTitle
 {
-    ManDocumentController *docController = [ManDocumentController sharedDocumentController];
-    NSMutableString *command = [docController manCommandWithManPath:manPath];
-    
     self.titlesAndDescriptions = [[NSMutableArray alloc] init];
 	self.title = aTitle;
     [self setFileType:@"apropos"];
@@ -63,21 +60,18 @@ static NSArray<NSSortDescriptor *> *SavedSortDescriptors(void)
     /*
      * Starting on Tiger, man -k doesn't quite work the same as apropos directly.
      * Use apropos then, even on Panther.  Panther/Tiger no longer accept the -M
-     * argument, so don't try... we set the MANPATH environment variable, which
-     * gives a warning on Panther (stderr; ignored) but not on Tiger.
+     * argument, so don't try... we set the MANPATH environment variable.
+     * "--": a search starting with "-" is a search, not an option (Plans 6.1).
      */
-//    [command appendString:@" -k"];
-    [command setString:@"/usr/bin/apropos"];
-    
-    [command appendFormat:@" %@", EscapePath(apropos, YES)];
+    MOPipeline *search = [MOPipeline pipelineWithStages:@[ @[ @"/usr/bin/apropos", @"--", apropos ] ]
+                                            inDirectory:nil
+                                       extraEnvironment:(manPath != nil) ? @{ @"MANPATH": manPath } : nil];
 
     // Searching takes a second or more: run it in the background, the window showing "Searching…" (Plans 6.4).
     NSArray<NSSortDescriptor *> *sort = SavedSortDescriptors();
     __weak AproposDocument *weakSelf = self;
     [self.searching cancel];
-    self.searching = [MOBackgroundCommand runCommand:command
-                                    extraEnvironment:(manPath != nil) ? @{ @"MANPATH": manPath } : nil
-                                             process:^id(NSData *output) {
+    self.searching = [MOBackgroundCommand runPipeline:search process:^id(NSData *output) {
         NSMutableArray *rows = MOAproposRowsFromOutput(MOStringFromCommandOutput(output)); // UTF-8, or Latin-1 if it isn't valid UTF-8
         [rows sortUsingDescriptors:sort];
         return rows;

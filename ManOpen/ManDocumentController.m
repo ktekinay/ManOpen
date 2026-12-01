@@ -18,45 +18,7 @@
 #import "PrefPanelController.h"
 
 
-#define MAN_BINARY     @"/usr/bin/man"
-//#define MANPATH_FORMAT @" -m '%@'"  // There's a bug in man(1) on OSX and OSXS
-#define MANPATH_FORMAT @" -M '%@'"
 
-
-/* 
- * We need to make sure we handle all sorts of characters in filenames. The way
- * to do that is surround the path with ' characters -- but then we have to
- * escape any ' characters actually in the string. To do that, you need to add a
- * ' to close the quote section, add an escaped ', then add another ' to start
- * quoting again. Something like '\'' or '"'"'. E.g.: /foo/bar -> '/foo/bar',
- * /foo bar/baz -> '/foo bar/baz', /Apple's Stuff -> '/Apple'\''s Stuff'.
- */
-NSString *EscapePath(NSString *path, BOOL addSurroundingQuotes)
-{
-    if ([path rangeOfString:@"'"].length > 0)
-    {
-        NSMutableString *newString = [NSMutableString string];
-        NSScanner       *scanner = [NSScanner scannerWithString:path];
-
-        [scanner setCharactersToBeSkipped:nil];
-
-        while (![scanner isAtEnd])
-        {
-            NSString *betweenString = nil;
-            if ([scanner scanUpToString:@"'" intoString:&betweenString])
-                [newString appendString:betweenString];
-            if ([scanner scanString:@"'" intoString:NULL])
-                [newString appendString:@"'\\''"];
-        }
-
-        path = newString;
-    }
-
-    if (addSurroundingQuotes)
-        path = [NSString stringWithFormat:@"'%@'", path];
-
-    return path;
-}
 
 @interface ManDocumentController ()
 @property(nonatomic,assign) CFMessagePortRef messagePort;
@@ -334,48 +296,6 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
     }
 }
 
-- (NSMutableString *)manCommandWithManPath:(NSString *)manPath
-{
-    NSMutableString *command = [NSMutableString stringWithString:MAN_BINARY];
-
-    if (manPath && [manPath length] > 0)
-        [command appendFormat:MANPATH_FORMAT, EscapePath(manPath, NO)];
-
-    return command;
-}
-
-- (NSData *)dataByExecutingCommand:(NSString *)command maxLength:(NSUInteger)maxLength environment:(NSDictionary*)extraEnv
-{
-    NSPipe *pipe = [[NSPipe alloc] init];
-    NSTask *task = [[NSTask alloc] init];
-    NSData *output;
-    
-    // Always set the environment, so the user's pager settings never affect the output.
-    [task setEnvironment:MOCommandEnvironment([[NSProcessInfo processInfo] environment], extraEnv)];
-
-    [task setLaunchPath:@"/bin/sh"];
-    [task setArguments:[NSArray arrayWithObjects:@"-c", command, nil]];
-    [task setStandardOutput:pipe];
-    [task setStandardError:[NSFileHandle fileHandleWithNullDevice]]; //don't care about output
-    [task launch];
-
-    if (maxLength > 0) {
-        output = [[pipe fileHandleForReading] readDataOfLength:maxLength];
-        [task terminate];
-    }
-    else {
-        output = [[pipe fileHandleForReading] readDataToEndOfFileAndReturnError:NULL] ?: [NSData data];
-    }
-    [task waitUntilExit];
-
-    return output;
-}
-
-- (NSData *)dataByExecutingCommand:(NSString *)command maxLength:(NSUInteger)maxLength
-{
-    return [self dataByExecutingCommand:command maxLength:maxLength environment:nil];
-}
-
 - (NSString *)typeFromFilename:(NSString *)filename
 {
     NSFileHandle  *handle;
@@ -395,8 +315,8 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
     if ([attributes fileSize] > 1000000) return nil;
 
     if ([fileHeader isGzipData]) {
-        NSString *command = [NSString stringWithFormat:@"/usr/bin/gzip -dc '%@'", EscapePath(filename, NO)];
-        fileHeader = [self dataByExecutingCommand:command maxLength:maxLength];
+        MOPipeline *decompress = [MOPipeline pipelineWithStages:@[ @[ @"/usr/bin/gzip", @"-dc", filename ] ]];
+        fileHeader = MORunPipeline(decompress, maxLength, nil).output;
         manType = @"mangz";
         catType = @"catgz";
     }

@@ -24,6 +24,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (instancetype)pageFromOutput:(nullable NSData *)output;
 
+/*
+ * The same, and when the output makes no page, the `errors` the programs
+ * wrote follow "No manual entry.", so a failing formatter says why (Plans
+ * 6.1, S11). With a page, `errors` aren't shown.
+ */
++ (instancetype)pageFromOutput:(nullable NSData *)output errors:(nullable NSString *)errors;
+
 /* "No manual entry.", for a name that can't be a page (nothing ran). */
 + (instancetype)noManualEntry;
 

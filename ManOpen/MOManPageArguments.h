@@ -4,8 +4,9 @@
 //
 //  Created by Kem Tekinay on 11/20/26.
 //
-//  The page name and section given to man(1), checked and quoted so each
-//  reaches man as exactly one argument (Plans 6.0).
+//  The page name and section given to man(1), checked so that only a possible
+//  page is asked for (Plans 6.0). Each reaches man as one argument of its own
+//  (Plans 6.1: no shell).
 //
 
 #import <Foundation/Foundation.h>
@@ -26,15 +27,12 @@ BOOL MOIsValidManPageName(NSString * _Nullable name);
 /* YES for a section: 1 to 8 letters and digits ("1", "3pm", "n", "1ssl"). nil or empty means no section, which is also fine. */
 BOOL MOIsValidManSection(NSString * _Nullable section);
 
-/* `string` quoted for /bin/sh, so the shell passes it on as one argument, unchanged. */
-NSString *MOShellQuoted(NSString *string);
-
 /*
- * The arguments that ask man for a page: " 'section' 'name'", or " 'name'"
+ * The arguments that ask man for a page: section and name, or the name alone
  * with no section. The section is lowercased, as man expects. nil if the name
  * or section isn't valid; then nothing should be run.
  */
-NSString * _Nullable MOManPageArguments(NSString * _Nullable name, NSString * _Nullable section);
+NSArray<NSString *> * _Nullable MOManPageArguments(NSString * _Nullable name, NSString * _Nullable section);
 
 /*
  * The x-man-page URL for a page, in the form Terminal opens: "x-man-page://3/printf",
