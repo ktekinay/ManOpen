@@ -3,6 +3,7 @@
 #import <AppKit/AppKit.h>
 #import "ManDocument.h"
 #import "MOPageLookup.h"
+#import "MOOpenRequest.h"
 #import "AproposDocument.h"
 #import "NSData+Utils.h"
 #import "MOCommandEnvironment.h"
@@ -35,36 +36,17 @@ static CFDataRef MessagePortCallback(CFMessagePortRef port, SInt32 messageID, CF
     @try
     {
         ManDocumentController *self = (__bridge ManDocumentController *)context;
-        NSError *err = nil;
-        NSDictionary *commands;
-        
-        if (@available(macOS 10.13, *))
-        {
-            commands = [NSKeyedUnarchiver unarchivedObjectOfClasses:[NSSet setWithArray:@[[NSDictionary class], [NSMutableArray class], [NSArray class], [NSNumber class], [NSString class]]] fromData:(__bridge NSData *)data error:&err];
-        }
-        else
-        {
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-            commands = [NSKeyedUnarchiver unarchiveObjectWithData:(__bridge  NSData *)data];
-#pragma clang diagnostic pop
-        }
-        
-        NSString *manPath = commands[@"ManPath"];
-        BOOL apropos = [commands[@"Apropos"] boolValue];
-        NSArray<NSString *> *files = commands[@"Files"];
-        NSArray<NSDictionary *> *namesAndSections = commands[@"NamesAndSections"];
-        
-        if (!manPath)
-            manPath = [[NSUserDefaults standardUserDefaults] manPath];
-        
-        for (NSString *file in files)
+        // Any program can send to the port: only what openman sends is used (Plans 6.3, S6).
+        MOOpenRequest *request = [MOOpenRequest requestFromMessage:(__bridge NSData *)data];
+        NSString *manPath = request.manPath ?: [[NSUserDefaults standardUserDefaults] manPath];
+
+        for (NSString *file in request.files)
         {
             [self openFile:file forceToFront:NO];
         }
-        for (NSDictionary *nameAndSection in namesAndSections)
+        for (NSDictionary *nameAndSection in request.namesAndSections)
         {
-            if (apropos)
+            if (request.apropos)
                 [self openApropos:nameAndSection[@"Name"] manPath:manPath forceToFront:NO];
             else
                 [self openName:nameAndSection[@"Name"] section:nameAndSection[@"Section"] manPath:manPath forceToFront:NO];

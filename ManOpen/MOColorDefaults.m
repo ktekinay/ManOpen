@@ -54,11 +54,30 @@ NSColor *MOColorFromData(NSData *data)
 
     id object = [NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:data error:NULL];
     // The unarchiver can hand back a string even though NSColor was asked for.
-    NSColor *color = [object isKindOfClass:[NSColor class]] ? object : nil;
+    return [object isKindOfClass:[NSColor class]] ? object : nil;
+}
 
-    if (color == nil && object == nil)
+/* Data in the old, non-keyed NSArchiver format, as ManOpen 2.x stored colors: it starts "\x04\x0bstreamtyped". */
+static BOOL IsLegacyArchive(NSData *data)
+{
+    static const char magic[] = "\x04\x0bstreamtyped";
+    return data.length >= sizeof(magic) - 1 && memcmp(data.bytes, magic, sizeof(magic) - 1) == 0;
+}
+
+/*
+ * ManOpen 2.x's colors, converted once to the current format (Plans 6.3, S7),
+ * so they're read only here, at launch, and only from data in the old format.
+ * Old-format data that isn't a color can't be used and is removed.
+ */
+static void ConvertLegacyArchives(NSUserDefaults *defaults)
+{
+    for (NSString *key in MOAllColorKeys())
     {
-        // ManOpen 2.x stored colors with the old, non-keyed NSArchiver.
+        NSData *data = [defaults dataForKey:key];
+        if (data == nil || !IsLegacyArchive(data))
+            continue;
+
+        NSColor *color = nil;
         @try
         {
 #pragma clang diagnostic push
@@ -71,8 +90,13 @@ NSColor *MOColorFromData(NSData *data)
         {
             color = nil;
         }
+
+        NSData *converted = MODataFromColor(color);
+        if (converted != nil)
+            [defaults setObject:converted forKey:key];
+        else
+            [defaults removeObjectForKey:key];
     }
-    return color;
 }
 
 NSData *MODataFromColor(NSColor *color)
@@ -129,6 +153,7 @@ BOOL MOIsOldDefaultLinkColor(NSColor *color)
 void MOMigrateColorDefaults(NSUserDefaults *defaults)
 {
     // Call before registering defaults, so only stored values are seen.
+    ConvertLegacyArchives(defaults);
     for (NSString *key in @[ MOLinkColorKey, MOLegacyLinkColorKey ])
     {
         NSData *data = [defaults dataForKey:key];

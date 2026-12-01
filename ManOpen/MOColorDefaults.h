@@ -54,7 +54,7 @@ NSColor *MOColorForSetting(NSUserDefaults *defaults, MOColorSetting setting, MOC
 /* Every key a man page color is read from, current, 2.x and Dark. */
 NSArray<NSString *> *MOAllColorKeys(void);
 
-/* Decodes a stored color: a keyed archive, or ManOpen 2.x's NSArchiver format. nil if neither. */
+/* Decodes a stored color, a keyed archive; nil if it isn't one. (ManOpen 2.x's format is converted at launch: MOMigrateColorDefaults.) */
 NSColor * _Nullable MOColorFromData(NSData * _Nullable data);
 
 /* Archives a color for storing in preferences. A system (dynamic) color stays dynamic. */
@@ -69,9 +69,11 @@ NSColor *MODefaultLinkColor(void);
 BOOL MOIsOldDefaultLinkColor(NSColor * _Nullable color);
 
 /*
- * One-time cleanup at launch: a stored link color (current or 2.x key) that's
- * exactly the old default was never chosen by the user, so it's removed and
- * the dynamic default applies. So is a stored copy of one of the colors man
+ * One-time cleanup at launch. Colors stored by ManOpen 2.x, in the old
+ * NSArchiver format, are converted to the current format first (S7); old
+ * data that isn't a color is removed. Then, a stored link color (current or
+ * 2.x key) that's exactly the old default was never chosen by the user, so
+ * it's removed and the dynamic default applies. So is a stored copy of one of the colors man
  * pages draw with (MOIsManPageColor), under any key, which was never a real
  * choice either. Any other stored color is kept. A color stored by an earlier
  * version is under the Light key, so it stays the Light color and Dark starts
