@@ -215,7 +215,6 @@ SGRSTART     \x1B\[
 
 %option 8bit
 %option debug
-%option noyywrap
 %option noinput
 %option prefix="cat2rtf"
 
@@ -397,7 +396,13 @@ _\010{ALLBUTUL}        {
 
 %%
 
-static void usage() {
+/* At the end of the input there's no more to read (flex's noyywrap option,
+   as a function, so the compiler sees no unreachable code in flex's scanner). */
+int yywrap(void) {
+    return 1;
+}
+
+static void usage(void) {
 
     fprintf(stderr,"Usage: cat2rtf [-gil] [-s <num>| -S] [<filename>]\n"
         "\tTranslate output of (g)nroff to RTF. If no\n"

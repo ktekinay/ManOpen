@@ -175,7 +175,6 @@ UTF8SEQ      {UTF8START}({UTF8CONT}{1,3})
 SGRSTART     \x1B\[
 
 %option debug
-%option noyywrap
 %option noinput
 %option 8bit
 %option prefix="cat2html"
@@ -344,7 +343,13 @@ _\010{ALLBUTUL}        {
 
 %%
 
-static void usage() {
+/* At the end of the input there's no more to read (flex's noyywrap option,
+   as a function, so the compiler sees no unreachable code in flex's scanner). */
+int yywrap(void) {
+    return 1;
+}
+
+static void usage(void) {
 
     fprintf(stderr,"Usage: cat2html [-il] [<filename>]\n"
         "\tTranslate output of (g)nroff to HTML. If no\n"
