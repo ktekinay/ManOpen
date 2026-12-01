@@ -9,12 +9,3 @@
 @property(nonatomic,readonly,getter=isBinaryData) BOOL binaryData;
 
 @end
-
-#import <Foundation/NSFileHandle.h>
-
-@interface NSFileHandle (Utils)
-
-- (NSData *)readDataToEndOfFileIgnoreInterrupt;
-
-@end
-

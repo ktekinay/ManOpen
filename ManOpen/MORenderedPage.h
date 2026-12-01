@@ -32,6 +32,15 @@ NS_ASSUME_NONNULL_BEGIN
 @property(nonatomic, readonly) NSArray<NSString *> *sections;
 @property(nonatomic, readonly) NSArray<NSValue *> *sectionRanges;
 
+/*
+ * Gives the text `font`'s family and size and `textColor`, as
+ * MOApplyManPageStyle does, on any thread (Plans 6.5, F5): only the few font
+ * conversions are made on the main thread. Does nothing to HTML not yet parsed.
+ */
+- (void)applyFont:(NSFont *)font textColor:(NSColor *)textColor;
+/* The font last applied with -applyFont:textColor:, or nil. */
+@property(nonatomic, readonly, nullable) NSFont *styledFont;
+
 /* Data that has to be parsed on the main thread, or nil. */
 @property(nonatomic, readonly, nullable) NSData *htmlData;
 /* Parses `htmlData`, if any. Main thread only. */

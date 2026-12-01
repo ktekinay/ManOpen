@@ -12,10 +12,22 @@
 #import "MOFormatterCommand.h"
 #import "MOBackgroundCommand.h"
 #import "MORenderedPage.h"
+#import "MOPageLookup.h"
+
+/* What a load produced: the page, and for a page opened by name, what the lookup found. */
+@interface MOLoadedPage : NSObject
+@property(nonatomic, strong) MORenderedPage *page;
+@property(nonatomic, strong) MOFoundPage *found;
+@end
+
+@implementation MOLoadedPage
+@end
 
 @interface ManDocument ()
-/* The command the page was generated from, before the cat2rtf filter. */
-@property(nonatomic, copy) NSString *sourceCommand;
+/* The man path a page opened by name is looked up in. */
+@property(nonatomic, copy) NSString *manPath;
+/* The page found before the window opened (Plans 6.5, F2), for the first load only. */
+@property(nonatomic, strong) MOFoundPage *foundBeforeOpening;
 /* The page being generated off the main thread (Plans 6.4), until it's ready. */
 @property(nonatomic, strong) MOBackgroundCommand *loading;
 /* The page, generated but not shown yet: the window may not be loaded. */
@@ -34,10 +46,8 @@
                       section:(NSString *)section
                       manPath:(NSString *)manPath
                         title:(NSString *)title
+                   noteRecent:(BOOL)noteRecent
 {
-    ManDocumentController *docController = [ManDocumentController sharedDocumentController];
-    NSMutableString *command = [docController manCommandWithManPath:manPath];
-    
     [self setFileType:@"man"];
     [self setShortTitle:title];
     
@@ -49,31 +59,101 @@
                    section, MORestoreSectionKey,
                    nil];
     
-    // The name and section reach man as single arguments, and only if they
-    // could be a page's (Plans 6.0). Otherwise nothing runs: no manual entry.
-    NSString *arguments = MOManPageArguments(name, section);
-    if (arguments == nil)
+    self.manPath = manPath;
+
+    [self loadPageNoteRecent:noteRecent];
+}
+
+/* Whether the page was opened by a name and section that could be a page's (Plans 6.0). */
+- (BOOL)isPossiblePageName
+{
+    return MOManPageArguments(self.restoreData[MORestoreNameKey], self.restoreData[MORestoreSectionKey]) != nil;
+}
+
+/*
+ * Looks the page up once, in the background, and shows the file found as man
+ * shows it (Plans 6.5, F1); a page opened by name was found already, before its
+ * window opened. A name that can't be a page's runs nothing: no manual entry.
+ */
+- (void)loadPageNoteRecent:(BOOL)noteRecent
+{
+    MOFoundPage *foundAlready = self.foundBeforeOpening;
+    self.foundBeforeOpening = nil;
+    NSString *name = self.restoreData[MORestoreNameKey];
+    NSString *section = self.restoreData[MORestoreSectionKey];
+    NSString *manPath = self.manPath;
+    NSString *filter = [self filterCommand];
+    NSFont *font = [[NSUserDefaults standardUserDefaults] manFont];
+    __weak ManDocument *weakSelf = self;
+
+    if (![self isPossiblePageName])
     {
-        self.sourceCommand = nil;
         [self.loading cancel];
         self.loading = nil;
         self.readyPage = [MORenderedPage noManualEntry];
         [self showData];
         return;
     }
-    [command appendString:arguments];
-    
-    [self loadCommand:command];
+
+    [self loadWithWork:^MOLoadedPage *(MOBackgroundCommand *run) {
+        MOLoadedPage *loaded = [[MOLoadedPage alloc] init];
+        loaded.found = foundAlready ?: MOLookUpManPage(name, section, manPath, ^NSData *(NSString *command, NSDictionary *extraEnvironment) {
+            return [run outputOfCommand:command extraEnvironment:extraEnvironment];
+        });
+        NSData *output = nil;
+        if (loaded.found.file != nil)
+            output = [run outputOfCommand:[NSString stringWithFormat:@"%@ | %@", MOManPageDisplayCommand(loaded.found.file), filter]
+                         extraEnvironment:nil];
+        loaded.page = [MORenderedPage pageFromOutput:output];
+        [loaded.page applyFont:font textColor:MOManPageTextColor()];
+        return loaded;
+    } then:^(MOLoadedPage *loaded) {
+        [weakSelf didFindPage:loaded.found noteRecent:noteRecent];
+    }];
 }
 
-- (instancetype)initWithName:(NSString *)name
-	section:(NSString *)section
-	manPath:(NSString *)manPath
-	title:(NSString *)title
+/*
+ * A page opened by name was found before its window opened, under its installed
+ * spelling (Plans 6.5, F2). A restored or reloaded one is looked up again in
+ * its window, and may then take another spelling (Plans 1a.15), unless that page
+ * is open already; then that one comes forward instead. The Recent menu gets
+ * the file (F3).
+ */
+- (void)didFindPage:(MOFoundPage *)found noteRecent:(BOOL)noteRecent
+{
+    ManDocumentController *controller = [ManDocumentController sharedDocumentController];
+    NSString *section = self.restoreData[MORestoreSectionKey];
+
+    if (![found.name isEqualToString:self.restoreData[MORestoreNameKey]])
+    {
+        NSString *title = MOManPageTitle(found.name, section);
+        ManDocument *open = [controller documentForTitle:title];
+        if (open != nil && open != self)
+        {
+            [open showWindows];
+            [self close];
+            return;
+        }
+        self.shortTitle = title;
+        self.xManPageURL = MOManPageURL(found.name, section);
+        self.restoreData[MORestoreNameKey] = found.name;
+        self.restoreData[MORestoreTitleKey] = title;
+        [self.windowControllers makeObjectsPerformSelector:@selector(synchronizeWindowTitleWithDocumentName)];
+        [self invalidateRestorableState];
+    }
+    if (noteRecent && found.file != nil)
+        [controller noteNewRecentDocumentURL:[NSURL fileURLWithPath:found.file]];
+}
+
+- (instancetype)initWithPage:(MOFoundPage *)found section:(NSString *)section manPath:(NSString *)manPath
 {
     self = [super init];
-	if (self)
-		[self _loadDocumentWithName:name section:section manPath:manPath title:title];
+    if (self)
+    {
+        self.foundBeforeOpening = found;
+        [self _loadDocumentWithName:found.name section:section manPath:manPath
+                              title:MOManPageTitle(found.name, section) noteRecent:YES];
+    }
     return self;
 }
 
@@ -110,10 +190,13 @@
         self.sections = [page.sections mutableCopy];
         self.sectionRanges = [page.sectionRanges mutableCopy];
 
-        /* The user's font and colors. On the main thread: it uses NSFontManager. */
+        /* The user's font and colors, normally applied in the background already
+           (Plans 6.5, F5). HTML, or a font changed in the meantime, is styled here. */
         @try
         {
-            MOApplyManPageStyle(storage, [[NSUserDefaults standardUserDefaults] manFont], MOManPageTextColor());
+            NSFont *font = [[NSUserDefaults standardUserDefaults] manFont];
+            if (![page.styledFont isEqual:font])
+                MOApplyManPageStyle(storage, font, MOManPageTextColor());
         }
         @catch (NSException *localException)
         {
@@ -158,17 +241,31 @@
 - (void)loadCommand:(NSString *)command
 {
     NSString *fullCommand = [NSString stringWithFormat:@"%@ | %@", command, [self filterCommand]];
+    NSFont *font = [[NSUserDefaults standardUserDefaults] manFont];
+
+    [self loadWithWork:^MOLoadedPage *(MOBackgroundCommand *run) {
+        MOLoadedPage *loaded = [[MOLoadedPage alloc] init];
+        loaded.page = [MORenderedPage pageFromOutput:[run outputOfCommand:fullCommand extraEnvironment:nil]];
+        [loaded.page applyFont:font textColor:MOManPageTextColor()];
+        return loaded;
+    } then:nil];
+}
+
+/* Runs `work` in the background, replacing a load still running; then `then`, and the page is shown. */
+- (void)loadWithWork:(MOLoadedPage *(^)(MOBackgroundCommand *run))work then:(void (^)(MOLoadedPage *loaded))then
+{
     __weak ManDocument *weakSelf = self;
 
-    self.sourceCommand = command;
     [self.loading cancel];
     self.readyPage = nil;
-    self.loading = [MOBackgroundCommand runCommand:fullCommand extraEnvironment:nil process:^id(NSData *output) {
-        return [MORenderedPage pageFromOutput:output];
-    } completion:^(MORenderedPage *page) {
+    self.loading = [MOBackgroundCommand runWork:work completion:^(MOLoadedPage *loaded) {
         ManDocument *document = weakSelf;
         document.loading = nil;
-        document.readyPage = page;
+        if (then != nil)
+            then(loaded);
+        if (![[NSDocumentController sharedDocumentController].documents containsObject:document])
+            return; // closed: the page was open in another window already
+        document.readyPage = loaded.page;
         [document showData];
     }];
 }
@@ -268,7 +365,7 @@
     NSURL *fileURL = [savedURL isKindOfClass:[NSURL class]] ? savedURL : nil;
     NSString *fileType = self.restoreData[MORestoreFileTypeKey];
 
-    if (fileURL == nil && self.sourceCommand == nil)
+    if (fileURL == nil && ![self isPossiblePageName])
         return;
 
     NSString *oldText = [textView.string copy] ?: @"";
@@ -292,7 +389,7 @@
     if (fileURL != nil)
         [self readFromURL:fileURL ofType:fileType error:NULL]; // builds the formatter command again from Preferences
     else
-        [self loadCommand:self.sourceCommand];
+        [self loadPageNoteRecent:NO]; // looked up again: an upgrade may have moved it (F4)
 }
 
 /* Always use global page layout */
@@ -340,7 +437,8 @@
         [self _loadDocumentWithName:restoreInfo[MORestoreNameKey]
                             section:restoreInfo[MORestoreSectionKey]
                             manPath:manPath
-                              title:restoreInfo[MORestoreTitleKey]];
+                              title:restoreInfo[MORestoreTitleKey]
+                         noteRecent:NO];
         restored = YES;
     }
     /* Usually, URL-backed documents have been automatically restored already

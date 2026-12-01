@@ -9,32 +9,53 @@
 
 NSAttributedStringKey const MOOriginalFontAttributeName = @"MOOriginalFont";
 
-BOOL MOApplyManPageStyle(NSMutableAttributedString *text, NSFont *font, NSColor *textColor)
+static NSFont *OriginalFont(NSDictionary<NSAttributedStringKey, id> *attributes)
 {
+    return attributes[MOOriginalFontAttributeName] ?: attributes[NSFontAttributeName];
+}
+
+NSSet<NSFont *> *MOManPageOriginalFonts(NSAttributedString *text)
+{
+    NSMutableSet<NSFont *> *fonts = [NSMutableSet set];
+    [text enumerateAttributesInRange:NSMakeRange(0, text.length) options:0 usingBlock:^(NSDictionary<NSAttributedStringKey, id> *attributes, NSRange range, BOOL *stop) {
+        NSFont *original = OriginalFont(attributes);
+        if (original != nil)
+            [fonts addObject:original];
+    }];
+    return fonts;
+}
+
+NSDictionary<NSFont *, NSFont *> *MOManPageFontConversions(NSSet<NSFont *> *fonts, NSFont *font)
+{
+    NSCAssert([NSThread isMainThread], @"NSFontManager is used on the main thread only");
     NSFontManager *manager = [NSFontManager sharedFontManager];
     NSString *family = font.familyName;
     CGFloat size = font.pointSize;
+    NSMutableDictionary<NSFont *, NSFont *> *conversions = [NSMutableDictionary dictionary];
+
+    for (NSFont *original in fonts)
+    {
+        NSFont *newFont = original;
+        if (![newFont.familyName isEqualToString:family])
+            newFont = [manager convertFont:newFont toFamily:family];
+        if (newFont.pointSize != size)
+            newFont = [manager convertFont:newFont toSize:size];
+        conversions[original] = newFont;
+    }
+    return conversions;
+}
+
+BOOL MOApplyManPageFonts(NSMutableAttributedString *text, NSDictionary<NSFont *, NSFont *> *conversions, NSColor *textColor)
+{
     NSRange all = NSMakeRange(0, text.length);
-    // A page has only a handful of distinct fonts; convert each once.
-    NSMutableDictionary<NSFont *, NSFont *> *converted = [NSMutableDictionary dictionary];
     __block BOOL fontsChanged = NO;
 
     [text beginEditing];
     [text enumerateAttributesInRange:all options:0 usingBlock:^(NSDictionary<NSAttributedStringKey, id> *attributes, NSRange range, BOOL *stop) {
-        NSFont *original = attributes[MOOriginalFontAttributeName] ?: attributes[NSFontAttributeName];
-        if (original == nil)
-            return;
-
-        NSFont *newFont = converted[original];
+        NSFont *original = OriginalFont(attributes);
+        NSFont *newFont = (original != nil) ? conversions[original] : nil;
         if (newFont == nil)
-        {
-            newFont = original;
-            if (![newFont.familyName isEqualToString:family])
-                newFont = [manager convertFont:newFont toFamily:family];
-            if (newFont.pointSize != size)
-                newFont = [manager convertFont:newFont toSize:size];
-            converted[original] = newFont;
-        }
+            return;
         if (attributes[MOOriginalFontAttributeName] == nil)
             [text addAttribute:MOOriginalFontAttributeName value:original range:range];
         if (![attributes[NSFontAttributeName] isEqual:newFont])
@@ -52,6 +73,11 @@ BOOL MOApplyManPageStyle(NSMutableAttributedString *text, NSFont *font, NSColor 
         [text addAttribute:NSForegroundColorAttributeName value:textColor range:all];
     [text endEditing];
     return fontsChanged;
+}
+
+BOOL MOApplyManPageStyle(NSMutableAttributedString *text, NSFont *font, NSColor *textColor)
+{
+    return MOApplyManPageFonts(text, MOManPageFontConversions(MOManPageOriginalFonts(text), font), textColor);
 }
 
 /* What each man page color draws as, by appearance; nil is the system default. */

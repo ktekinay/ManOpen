@@ -153,6 +153,10 @@
 		37CE4D71C3EC5DB1E5D999A0 /* MOTextViewScrolling.m in Sources */ = {isa = PBXBuildFile; fileRef = E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */; };
 		9A44B900BF832C330FD076A3 /* MOTextViewScrolling.h in Headers */ = {isa = PBXBuildFile; fileRef = 31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */; };
 		F71A237CDE3E261163DDC394 /* MOTextViewScrollingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */; };
+		ADBB059E80CAD3EE53BEC05D /* MOPageLookup.m in Sources */ = {isa = PBXBuildFile; fileRef = 173D4A513449C286972A3B3D /* MOPageLookup.m */; };
+		84D4123E394D77858F14B66A /* MOPageLookup.m in Sources */ = {isa = PBXBuildFile; fileRef = 173D4A513449C286972A3B3D /* MOPageLookup.m */; };
+		F8F6E47FC93A5F92885DBC0F /* MOPageLookup.h in Headers */ = {isa = PBXBuildFile; fileRef = 16FEEE71C1EDDE76B75540C4 /* MOPageLookup.h */; };
+		31822B318592B9F2C7B857BB /* MOPageLookupTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2C3B4378D5B9A0D8E7146F75 /* MOPageLookupTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -341,6 +345,9 @@
 		E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOTextViewScrolling.m; sourceTree = "<group>"; };
 		31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOTextViewScrolling.h; sourceTree = "<group>"; };
 		2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOTextViewScrollingTests.m; sourceTree = "<group>"; };
+		173D4A513449C286972A3B3D /* MOPageLookup.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOPageLookup.m; sourceTree = "<group>"; };
+		16FEEE71C1EDDE76B75540C4 /* MOPageLookup.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOPageLookup.h; sourceTree = "<group>"; };
+		2C3B4378D5B9A0D8E7146F75 /* MOPageLookupTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOPageLookupTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -454,6 +461,7 @@
 		D39278F10821FFA400376676 /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				173D4A513449C286972A3B3D /* MOPageLookup.m */,
 				E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */,
 				CD38C748DE840F30982616C1 /* MORenderedPage.m */,
 				E6FF4488EC076AC902EA562F /* MOBackgroundCommand.m */,
@@ -488,6 +496,7 @@
 		D39278FE0821FFA400376676 /* Headers */ = {
 			isa = PBXGroup;
 			children = (
+				16FEEE71C1EDDE76B75540C4 /* MOPageLookup.h */,
 				31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */,
 				678A32E72102B383185D9BB8 /* MORenderedPage.h */,
 				F7B6984D935071DC9055F2CF /* MOBackgroundCommand.h */,
@@ -670,6 +679,7 @@
 		D78A144A51F330F4AF763E91 /* ManOpenTests */ = {
 			isa = PBXGroup;
 			children = (
+				2C3B4378D5B9A0D8E7146F75 /* MOPageLookupTests.m */,
 				2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */,
 				814EEA32D7A4523C224A983B /* MORenderedPageTests.m */,
 				F2A612EE7C156B6DE68D9206 /* MOBackgroundCommandTests.m */,
@@ -707,6 +717,7 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F8F6E47FC93A5F92885DBC0F /* MOPageLookup.h in Headers */,
 				9A44B900BF832C330FD076A3 /* MOTextViewScrolling.h in Headers */,
 				EA137F85169E2AC55F1AA540 /* MORenderedPage.h in Headers */,
 				DCF0415DA466D980B20EA8B3 /* MOBackgroundCommand.h in Headers */,
@@ -923,6 +934,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ADBB059E80CAD3EE53BEC05D /* MOPageLookup.m in Sources */,
 				3CB3A8AE2F7660F0681FEF1D /* MOTextViewScrolling.m in Sources */,
 				4988CD9F71CA320E10E75AFD /* MORenderedPage.m in Sources */,
 				FB24A3F00523CCF3B9A3FFD3 /* MOBackgroundCommand.m in Sources */,
@@ -983,6 +995,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				31822B318592B9F2C7B857BB /* MOPageLookupTests.m in Sources */,
+				84D4123E394D77858F14B66A /* MOPageLookup.m in Sources */,
 				F71A237CDE3E261163DDC394 /* MOTextViewScrollingTests.m in Sources */,
 				37CE4D71C3EC5DB1E5D999A0 /* MOTextViewScrolling.m in Sources */,
 				9E1F212295034EEF13BAD606 /* MORenderedPageTests.m in Sources */,

@@ -224,9 +224,10 @@
 
 #pragma mark -
 
-- (void)windowDidUpdate:(NSNotification *)notification
+/* Open Selection works only with a selection (Plans 6.5, F6): validate when it
+   changes, not on every window update. A new page (Section) is validated when shown. */
+- (void)textViewDidChangeSelection:(NSNotification *)notification
 {
-    /* Disable the Open Selection button if there's no selection to work on */
     [self.window.toolbar validateVisibleItems];
 }
 

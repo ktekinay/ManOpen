@@ -17,8 +17,8 @@ extern const NSInteger MOBackgroundCommandMaxConcurrent;
  * keeps responding while man, apropos or a formatter runs.
  *
  * The command runs with /bin/sh -c in MOCommandEnvironment(ManOpen's own
- * environment, `extraEnvironment`), with its errors discarded, as
- * -[ManDocumentController dataByExecutingCommand:] runs commands. `process`
+ * environment, `extraEnvironment`), with its errors discarded, as ManOpen
+ * has always run its commands. `process`
  * then turns its output into a result, still off the main thread; it must not
  * touch the UI. `completion` gets that result on the main thread, once.
  *
@@ -32,6 +32,18 @@ extern const NSInteger MOBackgroundCommandMaxConcurrent;
           extraEnvironment:(nullable NSDictionary<NSString *, NSString *> *)extraEnvironment
                    process:(id _Nullable (^)(NSData *output))process
                 completion:(void (^)(id _Nullable result))completion;
+
+/*
+ * The general form (Plans 6.5): `work` runs off the main thread and may run
+ * several commands, one after another, with -outputOfCommand:extraEnvironment:.
+ * -cancel stops the one running, and any later one returns empty output at once.
+ */
++ (instancetype)runWork:(id _Nullable (^)(MOBackgroundCommand *run))work
+             completion:(void (^)(id _Nullable result))completion;
+
+/* For `work` only: runs `command` as described above and returns its output; empty once cancelled. */
+- (NSData *)outputOfCommand:(NSString *)command
+           extraEnvironment:(nullable NSDictionary<NSString *, NSString *> *)extraEnvironment;
 
 - (void)cancel;
 @property(readonly, getter=isCancelled) BOOL cancelled;

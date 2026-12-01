@@ -7,12 +7,14 @@
 
 #import "MORenderedPage.h"
 #import "NSData+Utils.h"
+#import "MOManPageStyle.h"
 
 @interface MORenderedPage ()
 @property(nonatomic, readwrite) NSTextStorage *text;
 @property(nonatomic, readwrite) NSArray<NSString *> *sections;
 @property(nonatomic, readwrite) NSArray<NSValue *> *sectionRanges;
 @property(nonatomic, readwrite, nullable) NSData *htmlData;
+@property(nonatomic, readwrite, nullable) NSFont *styledFont;
 @end
 
 @implementation MORenderedPage
@@ -46,6 +48,23 @@
     NSTextStorage *text = [[NSTextStorage alloc] initWithHTML:self.htmlData documentAttributes:NULL];
     self.htmlData = nil;
     [self finishWithText:text];
+}
+
+- (void)applyFont:(NSFont *)font textColor:(NSColor *)textColor
+{
+    if (self.htmlData != nil)
+        return;
+
+    NSSet<NSFont *> *originals = MOManPageOriginalFonts(self.text);
+    __block NSDictionary<NSFont *, NSFont *> *conversions = nil;
+    void (^convert)(void) = ^{ conversions = MOManPageFontConversions(originals, font); };
+    if ([NSThread isMainThread])
+        convert();
+    else
+        dispatch_sync(dispatch_get_main_queue(), convert);
+
+    MOApplyManPageFonts(self.text, conversions, textColor);
+    self.styledFont = font;
 }
 
 - (void)finishWithText:(NSTextStorage *)text

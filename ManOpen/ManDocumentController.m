@@ -2,6 +2,7 @@
 #import "ManDocumentController.h"
 #import <AppKit/AppKit.h>
 #import "ManDocument.h"
+#import "MOPageLookup.h"
 #import "AproposDocument.h"
 #import "NSData+Utils.h"
 #import "MOCommandEnvironment.h"
@@ -363,7 +364,7 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
         [task terminate];
     }
     else {
-        output = [[pipe fileHandleForReading] readDataToEndOfFileIgnoreInterrupt];
+        output = [[pipe fileHandleForReading] readDataToEndOfFileAndReturnError:NULL] ?: [NSData data];
     }
     [task waitUntilExit];
 
@@ -373,54 +374,6 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
 - (NSData *)dataByExecutingCommand:(NSString *)command maxLength:(NSUInteger)maxLength
 {
     return [self dataByExecutingCommand:command maxLength:maxLength environment:nil];
-}
-
-- (NSData *)dataByExecutingCommand:(NSString *)command
-{
-    return [self dataByExecutingCommand:command maxLength:0];
-}
-
-- (NSData *)dataByExecutingCommand:(NSString *)command manPath:(NSString *)manPath
-{
-    NSDictionary *extraEnv = nil;
-    
-    if (manPath != nil) {
-        NSMutableDictionary *dict = [NSMutableDictionary dictionary];
-        [dict setObject:manPath forKey:@"MANPATH"];
-        extraEnv = dict;
-    }
-    return [self dataByExecutingCommand:command maxLength:0 environment:extraEnv];
-}
-
-- (NSString *)manFileForName:(NSString *)name section:(NSString *)section manPath:(NSString *)manPath
-{
-    NSMutableString *command;
-    NSData *data;
-    NSString *arguments = MOManPageArguments(name, section); // single arguments, and only a possible page (Plans 6.0)
-
-    if (arguments == nil)
-        return nil;
-    command = [self manCommandWithManPath:manPath];
-    [command appendFormat:@" -w%@", arguments];
-
-    data = [self dataByExecutingCommand:command];
-    if (data != nil)
-    {
-        NSFileManager *manager = [NSFileManager defaultManager];
-        NSString *filename;
-        NSUInteger len = [data length];
-        const char *ptr = [data bytes];
-        const char *newlinePtr = memchr(ptr, '\n', len);
-
-        if (newlinePtr != NULL)
-            len = newlinePtr - ptr;
-
-        filename = [manager stringWithFileSystemRepresentation:ptr length:len];
-        if (filename != nil && [manager fileExistsAtPath:filename])
-            return filename;
-    }
-
-    return nil;
 }
 
 - (NSString *)typeFromFilename:(NSString *)filename
@@ -542,71 +495,23 @@ static void *MOPreferenceObservationContext = &MOPreferenceObservationContext;
     return nil;
 }
 
-static NSString *PageTitle(NSString *name, NSString *section)
-{
-    return (section.length > 0) ? [NSString stringWithFormat:@"%@(%@)", name, section] : name;
-}
-
-/*
- * The page's name as installed, when `name` isn't found as given: man's
- * lookup is case-sensitive, but a page should open whatever its case
- * (Plans 1a.15). Lowercase first, since nearly every page's name is; then
- * any installed spelling, in man's search order. nil if neither finds one.
- */
-- (NSString *)installedPageNameMatching:(NSString *)name section:(NSString *)section manPath:(NSString *)manPath
-{
-    NSString *lowercase = name.lowercaseString;
-    if (![lowercase isEqualToString:name] && [self manFileForName:lowercase section:section manPath:manPath] != nil)
-        return lowercase;
-
-    if (!MOIsValidManPageName(name) || !MOIsValidManSection(section))
-        return nil; // nothing to look for
-    NSData *searchPath = [self dataByExecutingCommand:@"/usr/bin/manpath" manPath:manPath];
-    NSString *directories = [[NSString alloc] initWithData:searchPath encoding:NSUTF8StringEncoding];
-    directories = [directories stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-    if (directories.length == 0)
-        directories = manPath;
-    return MOPageNameMatchingCase(name, section, [directories componentsSeparatedByString:@":"]);
-}
-
 /*" A parallel for openDocumentWithContentsOfFile: for a specific man page "*/
-- (id)openDocumentWithName:(NSString *)name
+- (void)openDocumentWithName:(NSString *)name
         section:(NSString *)section
         manPath:(NSString *)manPath
 {
-    ManDocument *document = [self documentForTitle:PageTitle(name, section)];
-
-    if (document == nil)
-    {
-        NSString *filename = [self manFileForName:name section:section manPath:manPath];
-
-        if (filename == nil)
-        {
-            NSString *installedName = [self installedPageNameMatching:name section:section manPath:manPath];
-            if (installedName != nil)
-            {
-                name = installedName;
-                filename = [self manFileForName:name section:section manPath:manPath];
-                document = [self documentForTitle:PageTitle(name, section)]; // already open under its own spelling
-            }
-        }
-        if (document == nil)
-        {
-            document = [[ManDocument alloc]
-                            initWithName:name section:section
-                            manPath:manPath title:PageTitle(name, section)];
-            [self addDocument:document];
-            [document makeWindowControllers];
-
-            /* Add the filename to the recent menu */
-            if (filename != nil)
-                [self noteNewRecentDocumentURL:[NSURL fileURLWithPath:filename]];
-        }
-    }
-
-    [document showWindows];
-
-    return document;
+    /* No window opens until the page is found (Plans 6.5, F2): a name in the
+       wrong case may turn out to be a page that's open already. */
+    MOOpenManPageNamed(name, section, manPath, ^id(NSString *title) {
+        return [self documentForTitle:title];
+    }, ^(ManDocument *open) {
+        [open showWindows];
+    }, ^(MOFoundPage *found) {
+        ManDocument *document = [[ManDocument alloc] initWithPage:found section:section manPath:manPath];
+        [self addDocument:document];
+        [document makeWindowControllers];
+        [document showWindows];
+    });
 }
 
 - (id)openAproposDocument:(NSString *)apropos manPath:(NSString *)manPath
@@ -635,10 +540,8 @@ static NSString *PageTitle(NSString *name, NSString *section)
  * Parses word for stuff like "file(3)" to break out the section, then
  * calls openDocumentWithName:section:manPath: as appropriate.
 "*/
-- (id)openWord:(NSString *)word
+- (void)openWord:(NSString *)word
 {
-	id document;
-	
 	@autoreleasepool
 	{
 		NSString *section = nil;
@@ -658,9 +561,8 @@ static NSString *PageTitle(NSString *name, NSString *section)
 			section = [word substringWithRange:sectionRange];
 		}
 		
-		document = [self openDocumentWithName:base section:section manPath:[[NSUserDefaults standardUserDefaults] manPath]];
+		[self openDocumentWithName:base section:section manPath:[[NSUserDefaults standardUserDefaults] manPath]];
 	}
-    return document;
 }
 
 

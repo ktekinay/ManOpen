@@ -2,9 +2,12 @@
 #import <Cocoa/Cocoa.h>
 #import "MOPreferenceUpdates.h"
 
+@class MOFoundPage;
+
 @interface ManDocument : NSDocument
 
-- (instancetype)initWithName:(NSString *)name section:(NSString *)section manPath:(NSString *)manPath title:(NSString *)title;
+/* A page opened by name, found already (MOOpenManPageNamed): shown without looking it up again. */
+- (instancetype)initWithPage:(MOFoundPage *)found section:(NSString *)section manPath:(NSString *)manPath;
 
 @property(nonatomic,retain) NSString *shortTitle;
 @property(nonatomic,retain) NSURL *xManPageURL;

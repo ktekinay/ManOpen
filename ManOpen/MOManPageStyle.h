@@ -27,6 +27,18 @@ extern NSAttributedStringKey const MOOriginalFontAttributeName;
  */
 BOOL MOApplyManPageStyle(NSMutableAttributedString *text, NSFont *font, NSColor *textColor);
 
+/*
+ * MOApplyManPageStyle in parts, so the work can run off the main thread
+ * (Plans 6.5, F5): only the conversions use NSFontManager, which isn't
+ * documented as thread-safe, and a page has only a handful of fonts.
+ */
+/* The fonts `text` was generated with (each run's original font). Any thread. */
+NSSet<NSFont *> *MOManPageOriginalFonts(NSAttributedString *text);
+/* What each of `fonts` becomes in `font`'s family and size, keeping bold and italic where the family has them. Main thread only. */
+NSDictionary<NSFont *, NSFont *> *MOManPageFontConversions(NSSet<NSFont *> *fonts, NSFont *font);
+/* Applies the conversions and `textColor` as MOApplyManPageStyle does. Any thread, for text not in a window. */
+BOOL MOApplyManPageFonts(NSMutableAttributedString *text, NSDictionary<NSFont *, NSFont *> *conversions, NSColor *textColor);
+
 /* The appearances man page colors can be chosen for (Plans 1a.13, C1). */
 typedef NS_ENUM(NSInteger, MOColorAppearance) {
     MOColorAppearanceLight,

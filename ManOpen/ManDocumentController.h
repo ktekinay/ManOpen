@@ -18,7 +18,7 @@ extern NSString *EscapePath(NSString *path, BOOL addSurroundingQuotes);
     BOOL startedUp;
 }
 
-- (id)openWord:(NSString *)word;
+- (void)openWord:(NSString *)word;
 
 - (oneway void)openFile:(NSString *)filename;
 - (oneway void)openString:(NSString *)string;
@@ -41,7 +41,7 @@ extern NSString *EscapePath(NSString *path, BOOL addSurroundingQuotes);
 
 // Helper methods for document classes
 - (NSMutableString *)manCommandWithManPath:(NSString *)manPath;
-- (NSData *)dataByExecutingCommand:(NSString *)command;
-- (NSData *)dataByExecutingCommand:(NSString *)command manPath:(NSString *)manPath;
+/* The open page or Apropos window with this title (a page opened by name), or nil. */
+- (id)documentForTitle:(NSString *)title;
 
 @end

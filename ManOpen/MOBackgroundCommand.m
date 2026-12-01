@@ -35,14 +35,20 @@ static NSOperationQueue *CommandQueue(void)
                    process:(id (^)(NSData *))process
                 completion:(void (^)(id))completion
 {
+    return [self runWork:^id(MOBackgroundCommand *run) {
+        NSData *output = [run outputOfCommand:command extraEnvironment:extraEnvironment];
+        return run.cancelled ? nil : process(output);
+    } completion:completion];
+}
+
++ (instancetype)runWork:(id (^)(MOBackgroundCommand *))work completion:(void (^)(id))completion
+{
     MOBackgroundCommand *run = [[self alloc] init];
-    NSDictionary *environment = MOCommandEnvironment([NSProcessInfo processInfo].environment, extraEnvironment);
 
     [CommandQueue() addOperationWithBlock:^{
         if (run.cancelled)
             return;
-        NSData *output = [run outputOfCommand:command environment:environment];
-        id result = run.cancelled ? nil : process(output);
+        id result = work(run);
         dispatch_async(dispatch_get_main_queue(), ^{
             if (!run.cancelled)
                 completion(result);
@@ -51,14 +57,14 @@ static NSOperationQueue *CommandQueue(void)
     return run;
 }
 
-- (NSData *)outputOfCommand:(NSString *)command environment:(NSDictionary *)environment
+- (NSData *)outputOfCommand:(NSString *)command extraEnvironment:(NSDictionary<NSString *, NSString *> *)extraEnvironment
 {
     NSTask *task = [[NSTask alloc] init];
     NSPipe *pipe = [NSPipe pipe];
 
     task.executableURL = [NSURL fileURLWithPath:@"/bin/sh"];
     task.arguments = @[ @"-c", command ];
-    task.environment = environment;
+    task.environment = MOCommandEnvironment([NSProcessInfo processInfo].environment, extraEnvironment);
     task.standardOutput = pipe;
     task.standardError = [NSFileHandle fileHandleWithNullDevice];
 
@@ -75,6 +81,8 @@ static NSOperationQueue *CommandQueue(void)
     @synchronized(self)
     {
         _task = nil;
+        if (_cancelled)
+            return [NSData data];
     }
     return output;
 }
