@@ -162,9 +162,13 @@
 		6E75B78669C137879347F24E /* MOPipeline.h in Headers */ = {isa = PBXBuildFile; fileRef = 21378B1BEC24F6437A6652F4 /* MOPipeline.h */; };
 		B7B44DFFEC324B15F2F6DE3B /* MOPipelineTests.m in Sources */ = {isa = PBXBuildFile; fileRef = F2B6F642ADF9818268CBAE06 /* MOPipelineTests.m */; };
 		CFE3B4E7BA6328DD8BD5A01D /* MOOpenRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = A3A85520C3E5B83220FCE8B7 /* MOOpenRequest.m */; };
+		BB8194E8027A9F3ECA65089E /* MOSaveEdits.m in Sources */ = {isa = PBXBuildFile; fileRef = 55B6FCD62822E50EBB805C3F /* MOSaveEdits.m */; };
 		BFAB70EECEE11A5D1CBCD28C /* MOOpenRequest.m in Sources */ = {isa = PBXBuildFile; fileRef = A3A85520C3E5B83220FCE8B7 /* MOOpenRequest.m */; };
+		0AB36258D91116D40FFB3C08 /* MOSaveEdits.m in Sources */ = {isa = PBXBuildFile; fileRef = 55B6FCD62822E50EBB805C3F /* MOSaveEdits.m */; };
 		DCA392076B7EDF1A9BFC7374 /* MOOpenRequest.h in Headers */ = {isa = PBXBuildFile; fileRef = C0F7EE6160C9F9849AC40061 /* MOOpenRequest.h */; };
+		88965E20DE8765B47A8EFA4F /* MOSaveEdits.h in Headers */ = {isa = PBXBuildFile; fileRef = 8B68FB14D01D19E0BF965602 /* MOSaveEdits.h */; };
 		A0B4642F7E8E9AF53072E073 /* MOOpenRequestTests.m in Sources */ = {isa = PBXBuildFile; fileRef = C6051AB9F196F916466BB6FB /* MOOpenRequestTests.m */; };
+		330B9CD66AF814EAC7C408B5 /* MOSaveEditsTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0F3C9EA310739C83C3479B40 /* MOSaveEditsTests.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -360,8 +364,11 @@
 		21378B1BEC24F6437A6652F4 /* MOPipeline.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOPipeline.h; sourceTree = "<group>"; };
 		F2B6F642ADF9818268CBAE06 /* MOPipelineTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOPipelineTests.m; sourceTree = "<group>"; };
 		A3A85520C3E5B83220FCE8B7 /* MOOpenRequest.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOOpenRequest.m; sourceTree = "<group>"; };
+		55B6FCD62822E50EBB805C3F /* MOSaveEdits.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOSaveEdits.m; sourceTree = "<group>"; };
 		C0F7EE6160C9F9849AC40061 /* MOOpenRequest.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOOpenRequest.h; sourceTree = "<group>"; };
+		8B68FB14D01D19E0BF965602 /* MOSaveEdits.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MOSaveEdits.h; sourceTree = "<group>"; };
 		C6051AB9F196F916466BB6FB /* MOOpenRequestTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOOpenRequestTests.m; sourceTree = "<group>"; };
+		0F3C9EA310739C83C3479B40 /* MOSaveEditsTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MOSaveEditsTests.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -476,6 +483,7 @@
 			isa = PBXGroup;
 			children = (
 				A3A85520C3E5B83220FCE8B7 /* MOOpenRequest.m */,
+				55B6FCD62822E50EBB805C3F /* MOSaveEdits.m */,
 				6570AEFD821A108CF584F1CC /* MOPipeline.m */,
 				173D4A513449C286972A3B3D /* MOPageLookup.m */,
 				E2F4392DEE95377F0D6ED721 /* MOTextViewScrolling.m */,
@@ -513,6 +521,7 @@
 			isa = PBXGroup;
 			children = (
 				C0F7EE6160C9F9849AC40061 /* MOOpenRequest.h */,
+				8B68FB14D01D19E0BF965602 /* MOSaveEdits.h */,
 				21378B1BEC24F6437A6652F4 /* MOPipeline.h */,
 				16FEEE71C1EDDE76B75540C4 /* MOPageLookup.h */,
 				31A7999AB5265C0D8DE8BB32 /* MOTextViewScrolling.h */,
@@ -698,6 +707,7 @@
 			isa = PBXGroup;
 			children = (
 				C6051AB9F196F916466BB6FB /* MOOpenRequestTests.m */,
+				0F3C9EA310739C83C3479B40 /* MOSaveEditsTests.m */,
 				F2B6F642ADF9818268CBAE06 /* MOPipelineTests.m */,
 				2C3B4378D5B9A0D8E7146F75 /* MOPageLookupTests.m */,
 				2272F1A28372C9C7330DEF58 /* MOTextViewScrollingTests.m */,
@@ -738,6 +748,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DCA392076B7EDF1A9BFC7374 /* MOOpenRequest.h in Headers */,
+				88965E20DE8765B47A8EFA4F /* MOSaveEdits.h in Headers */,
 				6E75B78669C137879347F24E /* MOPipeline.h in Headers */,
 				F8F6E47FC93A5F92885DBC0F /* MOPageLookup.h in Headers */,
 				9A44B900BF832C330FD076A3 /* MOTextViewScrolling.h in Headers */,
@@ -957,6 +968,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CFE3B4E7BA6328DD8BD5A01D /* MOOpenRequest.m in Sources */,
+				BB8194E8027A9F3ECA65089E /* MOSaveEdits.m in Sources */,
 				A9C8BD4915E96EB226E118F9 /* MOPipeline.m in Sources */,
 				ADBB059E80CAD3EE53BEC05D /* MOPageLookup.m in Sources */,
 				3CB3A8AE2F7660F0681FEF1D /* MOTextViewScrolling.m in Sources */,
@@ -1020,6 +1032,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A0B4642F7E8E9AF53072E073 /* MOOpenRequestTests.m in Sources */,
+				330B9CD66AF814EAC7C408B5 /* MOSaveEditsTests.m in Sources */,
+				0AB36258D91116D40FFB3C08 /* MOSaveEdits.m in Sources */,
 				BFAB70EECEE11A5D1CBCD28C /* MOOpenRequest.m in Sources */,
 				B7B44DFFEC324B15F2F6DE3B /* MOPipelineTests.m in Sources */,
 				4FC49F590841BB5F47369940 /* MOPipeline.m in Sources */,

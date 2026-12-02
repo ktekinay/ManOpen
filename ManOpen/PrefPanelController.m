@@ -9,6 +9,7 @@
 #import "MOColorWellsController.h"
 #import "MOFontDefaults.h"
 #import "MOFormatterCommand.h"
+#import "MOSaveEdits.h"
 
 @implementation NSUserDefaults (ManOpenPreferences)
 
@@ -134,6 +135,7 @@
                                                            domain:[NSBundle mainBundle].bundleIdentifier
                                                          textWell:textColorWell linkWell:linkColorWell backgroundWell:backgroundColorWell];
     [colorWells followApplicationAppearance]; // the wells show the current appearance's colors (Plans 1a.13)
+    MOSaveEditsWhenClosing(window); // a setting typed but not entered is saved when the window closes or ManOpen quits
 }
 
 - (void)setFontFieldToFont:(NSFont *)font

@@ -113,6 +113,7 @@ Version 3.1:
 - When a man page or man page file can't be shown, the window now says why under "No manual entry.", for example when the formatter set in Preferences isn't installed. The messages also go to the system log, which you can read in Console.
 - An Apropos search for text starting with "-" now searches for that text.
 - A new **Restore Default Formatter** button in Preferences ▸ Advanced goes back to the default formatter for man page files, `/usr/bin/mandoc '%@'`.
+- A setting typed into Preferences, such as the formatter, is now saved when the window is closed or ManOpen quits, not only after pressing Return or Tab. Before, it was lost, although the field still showed it.
 - ManOpen now runs `man`, `mandoc`, `apropos` and its other tools directly instead of through the shell. A formatter command you set in Preferences still runs in the shell, so pipes and other shell syntax keep working.
 - Added unit tests. See "Building" above.
 
